@@ -9,6 +9,9 @@
 
 export type UserRole = "admin" | "professional";
 export type AppointmentStatus = "reservado" | "realizado" | "cancelado" | "no_asistio";
+// Modalidad de una franja de la agenda (20261129000000) y la que eligió el paciente al reservar.
+export type SlotModality = "virtual" | "presencial" | "ambas";
+export type AppointmentModality = "virtual" | "presencial";
 export type EmailRecipientType = "patient" | "professional";
 export type EmailNotificationStatus = "pending" | "sent" | "failed";
 // No es un enum de Postgres sino un text + check (ver 20260812010000 / 20260921000000): se
@@ -154,6 +157,7 @@ export interface Database {
           day_of_week: number;
           start_time: string;
           end_time: string;
+          modality: SlotModality;
           created_at: string;
         };
         Insert: {
@@ -162,6 +166,7 @@ export interface Database {
           day_of_week: number;
           start_time: string;
           end_time: string;
+          modality?: SlotModality;
           created_at?: string;
         };
         Update: {
@@ -170,6 +175,7 @@ export interface Database {
           day_of_week?: number;
           start_time?: string;
           end_time?: string;
+          modality?: SlotModality;
           created_at?: string;
         };
         Relationships: [];
@@ -245,6 +251,7 @@ export interface Database {
           reviewed: boolean;
           created_at: string;
           created_by_professional: boolean;
+          modality: AppointmentModality | null;
         };
         Insert: {
           id?: string;
@@ -262,6 +269,7 @@ export interface Database {
           reviewed?: boolean;
           created_at?: string;
           created_by_professional?: boolean;
+          modality?: AppointmentModality | null;
         };
         Update: {
           id?: string;
@@ -279,6 +287,7 @@ export interface Database {
           reviewed?: boolean;
           created_at?: string;
           created_by_professional?: boolean;
+          modality?: AppointmentModality | null;
         };
         Relationships: [];
       };
@@ -402,6 +411,19 @@ export interface Database {
         Args: { p_professional_id: string; p_date: string };
         Returns: { start_time: string }[];
       };
+      get_available_slots_detail: {
+        Args: { p_professional_id: string; p_date: string };
+        Returns: { start_time: string; modality: SlotModality }[];
+      };
+      get_upcoming_slots: {
+        Args: { p_professional_ids: string[]; p_from: string; p_days?: number };
+        Returns: {
+          professional_id: string;
+          slot_date: string;
+          start_time: string;
+          modality: SlotModality;
+        }[];
+      };
       get_next_available_date: {
         Args: { p_professional_id: string; p_from_date: string; p_horizon_days?: number };
         Returns: string | null;
@@ -415,6 +437,8 @@ export interface Database {
           p_last_name: string;
           p_whatsapp: string;
           p_whatsapp_country?: string;
+          p_patient_email?: string;
+          p_modality?: AppointmentModality | null;
         };
         Returns: string;
       };

@@ -95,12 +95,24 @@ function wrapEmailHtml(bodyHtml: string, replyToFirstName?: string): string {
   `.trim();
 }
 
+// Línea de modalidad (20261129000000). Los turnos viejos o cargados por el profesional no la
+// tienen, y en ese caso no se agrega nada.
+function modalitySentence(modality: string | null | undefined, place?: string | null): string {
+  if (modality === "virtual") return "<p>Modalidad: <strong>virtual</strong>, por videollamada.</p>";
+  if (modality === "presencial") {
+    return `<p>Modalidad: <strong>presencial</strong>${place ? ` (${escapeHtml(place)})` : ""}.</p>`;
+  }
+  return "";
+}
+
 export function buildPatientConfirmationEmail(data: {
   patientFirstName: string;
   professionalFullName: string;
   dateLabel: string;
   timeLabel: string;
   professionalContact: ContactInfo;
+  modality?: string | null;
+  place?: string | null;
 }): EmailMessage {
   const professionalFirstName = firstNameOf(data.professionalFullName);
   return {
@@ -114,6 +126,7 @@ export function buildPatientConfirmationEmail(data: {
         Tu encuentro con <strong>${escapeHtml(data.professionalFullName)}</strong> quedó reservado para el
         <strong>${escapeHtml(data.dateLabel)}</strong> a las <strong>${escapeHtml(data.timeLabel)}</strong>.
       </p>
+      ${modalitySentence(data.modality, data.place)}
       ${contactSentence(
         `Si necesitás comunicarte con ${escapeHtml(professionalFirstName)} antes de tu turno, podés hacerlo a través de su`,
         data.professionalContact,
@@ -132,6 +145,7 @@ export function buildProfessionalConfirmationEmail(data: {
   dateLabel: string;
   timeLabel: string;
   patientContact: ContactInfo;
+  modality?: string | null;
 }): EmailMessage {
   const professionalFirstName = firstNameOf(data.professionalFullName);
   const patientFirstName = firstNameOf(data.patientFullName);
@@ -146,6 +160,7 @@ export function buildProfessionalConfirmationEmail(data: {
         Tu encuentro con <strong>${escapeHtml(data.patientFullName)}</strong> quedó reservado para el
         <strong>${escapeHtml(data.dateLabel)}</strong> a las <strong>${escapeHtml(data.timeLabel)}</strong>.
       </p>
+      ${modalitySentence(data.modality)}
       ${contactSentence(
         `Si necesitás comunicarte con ${escapeHtml(patientFirstName)} antes del turno, podés hacerlo a través de su`,
         data.patientContact,

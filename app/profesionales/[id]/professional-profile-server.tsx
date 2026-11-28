@@ -1,17 +1,30 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ProfessionalProfile } from "@/features/professionals/components/ProfessionalProfile";
-import { SiteHeader } from "@/components/salus/site-header";
-import "@/app/salus.css";
+import { ProfilePage } from "@/components/site/profile/ProfilePage";
+import { addDaysIso, isoDateInArgentina } from "@/features/appointments/lib/date";
+import { toSitePro } from "@/features/site/server/getHomeData";
+import type { SiteSlot } from "@/features/site/types";
+import { buildWhatsappLink } from "@/lib/whatsapp";
+import { buildInstagramLink, buildLinkedinLink } from "@/lib/social";
+
+/** La reserva muestra dos semanas de horarios; más adelante se consulta fecha por fecha. */
+const BOOKING_DAYS = 14;
+
+function pick(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 export async function ProfessionalProfileServer({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { id } = await params;
-  const supabase = await createClient();
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
+  const supabase = await createClient();
   const { data: professional } = await supabase
     .from("professionals")
     .select("*")
@@ -19,18 +32,49 @@ export async function ProfessionalProfileServer({
     .eq("is_active", true)
     .single();
 
-  if (!professional) {
-    notFound();
-  }
+  if (!professional) notFound();
+
+  const today = isoDateInArgentina(new Date());
+  const days = Array.from({ length: BOOKING_DAYS }, (_, i) => addDaysIso(today, i));
+  const { data: free } = await supabase.rpc("get_upcoming_slots", {
+    p_professional_ids: [id],
+    p_from: today,
+    p_days: BOOKING_DAYS,
+  });
+  const slots: SiteSlot[] = (free ?? []).map((s) => ({
+    date: s.slot_date,
+    time: s.start_time.slice(0, 5),
+    modality: s.modality,
+  }));
+
+  const whatsappHref = professional.whatsapp
+    ? buildWhatsappLink(
+        professional.whatsapp,
+        professional.whatsapp_country,
+        "Hola, ¿cómo estás? Encontré tu perfil en Salus y me gustaría consultar por tu disponibilidad para coordinar un turno. ¡Gracias!",
+      )
+    : null;
+
+  const mode = pick(query.modalidad);
+  const date = pick(query.fecha);
+  const time = pick(query.hora);
 
   return (
-    <>
-      <div className="salus salus--header-only">
-        <SiteHeader />
-      </div>
-      <div className="max-w-5xl mx-auto p-6">
-        <ProfessionalProfile professional={professional} />
-      </div>
-    </>
+    <ProfilePage
+      pro={toSitePro(professional)}
+      slots={slots}
+      days={days}
+      durationMinutes={professional.slot_duration_minutes ?? 60}
+      links={{
+        whatsapp: whatsappHref,
+        instagram: professional.instagram_url ? buildInstagramLink(professional.instagram_url) : null,
+        linkedin: professional.linkedin_url ? buildLinkedinLink(professional.linkedin_url) : null,
+      }}
+      preset={{
+        date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,
+        time: time && /^\d{2}:\d{2}$/.test(time) ? time : undefined,
+        mode: mode === "virtual" || mode === "presencial" ? mode : undefined,
+      }}
+    />
   );
 }

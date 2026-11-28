@@ -211,3 +211,19 @@ export async function getNextAvailableDate(
   if (error) throw error;
   return data;
 }
+
+/** Horarios libres de un día con la modalidad de cada uno (virtual, presencial o ambas). */
+export async function getAvailableSlotsDetail(
+  professionalId: string,
+  date: string,
+): Promise<{ time: string; modality: "virtual" | "presencial" | "ambas" }[]> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.rpc("get_available_slots_detail", {
+    p_professional_id: professionalId,
+    p_date: date,
+  });
+
+  if (error) throw error;
+  return (data ?? []).map((row) => ({ time: row.start_time.slice(0, 5), modality: row.modality }));
+}

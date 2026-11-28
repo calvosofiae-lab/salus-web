@@ -75,6 +75,10 @@ export async function sendAppointmentBookedEmails(
       dateLabel,
       timeLabel,
       professionalContact,
+      modality: appointment.modality,
+      place: [professional.city, professional.province]
+        .filter((v, i, all) => v && v !== "General" && all.indexOf(v) === i)
+        .join(", "),
     }),
   });
 
@@ -89,6 +93,7 @@ export async function sendAppointmentBookedEmails(
       dateLabel,
       timeLabel,
       patientContact: resolvePatientContact(appointment),
+      modality: appointment.modality,
     }),
   });
 }

@@ -27,6 +27,9 @@ const bookingSchema = z.object({
   email: z.string().trim().min(3).max(254),
   whatsapp: z.string().trim().regex(/^\d{4,14}$/),
   whatsappCountry: z.string().regex(/^[A-Z]{2}$/),
+  // Modalidad elegida (20261129000000). Opcional: si la franja es de una sola modalidad, la
+  // base la completa sola.
+  modality: z.enum(["virtual", "presencial"]).nullish(),
 });
 
 export type BookAppointmentParams = z.input<typeof bookingSchema>;
@@ -64,6 +67,7 @@ export async function bookAppointmentAction(
     p_whatsapp: input.whatsapp,
     p_whatsapp_country: input.whatsappCountry,
     p_patient_email: input.email,
+    p_modality: input.modality ?? null,
   });
 
   if (error || !data) {

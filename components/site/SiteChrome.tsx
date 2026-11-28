@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Icon } from "@/components/site/icons";
 
 const SECTIONS = [
@@ -15,10 +14,10 @@ const SECTIONS = [
 
 export const SALUS_EMAIL = "salusprofesionales@gmail.com";
 
-// Las secciones son anclas de la portada: fuera de ella se antepone "/".
-function useSectionHref() {
-  const pathname = usePathname();
-  return (hash: string) => (pathname === "/" ? hash : `/${hash}`);
+// Las secciones son anclas de la portada: fuera de ella se antepone "/". Se pasa como prop (y
+// no con usePathname) para que el encabezado se pueda prerenderizar en rutas dinámicas.
+function sectionHref(onHome: boolean) {
+  return (hash: string) => (onHome ? hash : `/${hash}`);
 }
 
 export function UrgentBar() {
@@ -56,10 +55,10 @@ export function Brand({ footer = false }: { footer?: boolean }) {
   );
 }
 
-export function SiteNav() {
+export function SiteNav({ onHome = false }: { onHome?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const href = useSectionHref();
+  const href = sectionHref(onHome);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -141,8 +140,8 @@ export function SiteNav() {
   );
 }
 
-export function SiteFooter() {
-  const href = useSectionHref();
+export function SiteFooter({ onHome = false }: { onHome?: boolean }) {
+  const href = sectionHref(onHome);
   return (
     <footer>
       <div className="wrap">

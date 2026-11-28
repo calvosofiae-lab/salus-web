@@ -41,13 +41,13 @@ export default function Home() {
     <div className="salus">
       <IconSprite />
       <UrgentBar />
-      <SiteNav />
+      <SiteNav onHome />
       <main>
         <Suspense fallback={<HomeLoading />}>
           <HomeContent />
         </Suspense>
       </main>
-      <SiteFooter />
+      <SiteFooter onHome />
     </div>
   );
 }

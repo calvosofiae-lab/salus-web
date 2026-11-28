@@ -1,21 +1,14 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { Suspense } from "react";
 import { IconSprite } from "@/components/site/icons";
-import { useLogout } from "@/features/auth/hooks/useLogout";
+import { PanelLogout, PanelTabs, type PanelTab } from "@/components/site/PanelTabs";
 import { cn } from "@/lib/utils";
 
-export interface PanelTab {
-  href: string;
-  label: string;
-  /** Si es true, la pestaña queda activa solo en esa ruta exacta (no en sus subrutas). */
-  exact?: boolean;
-}
+export type { PanelTab };
 
 // Encabezado de los paneles de profesional y admin con el estilo de la maqueta ("app-top"):
-// marca, quién está, "Volver a la web", "Cerrar sesión" y pestañas en píldora.
+// marca, "Volver a la web", "Cerrar sesión" y pestañas en píldora. Las pestañas leen la ruta
+// actual, así que van dentro de <Suspense> para no frenar el prerender de rutas dinámicas.
 export function PanelShell({
   title,
   tabs,
@@ -27,12 +20,6 @@ export function PanelShell({
   children: React.ReactNode;
   width?: string;
 }) {
-  const pathname = usePathname();
-  const { logout } = useLogout();
-
-  const isActive = (t: PanelTab) =>
-    t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`);
-
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F1EB]">
       <IconSprite />
@@ -56,35 +43,16 @@ export function PanelShell({
             >
               Volver a la web
             </Link>
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-bold text-white hover:bg-[#13243a]"
-            >
-              <LogOut className="size-4" aria-hidden="true" />
-              Cerrar sesión
-            </button>
+            <PanelLogout />
           </div>
         </div>
         <nav
           aria-label="Secciones del panel"
           className={cn("mx-auto flex gap-1.5 overflow-x-auto px-5 pb-3 pt-2", width)}
         >
-          {tabs.map((t) => (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={isActive(t) ? "page" : undefined}
-              className={cn(
-                "whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors",
-                isActive(t)
-                  ? "bg-primary text-white"
-                  : "text-muted-foreground hover:bg-[#EEF4F1] hover:text-primary",
-              )}
-            >
-              {t.label}
-            </Link>
-          ))}
+          <Suspense fallback={<PanelTabs tabs={tabs} static />}>
+            <PanelTabs tabs={tabs} />
+          </Suspense>
         </nav>
       </header>
       <main className={cn("mx-auto w-full flex-1 p-5 sm:p-6", width)}>{children}</main>

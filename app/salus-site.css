@@ -499,3 +499,5 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .sheet-page .sheet-head{border-radius:30px 30px 0 0}
 .salus .sheet-name{font-size:clamp(26px,3.4vw,32px);margin:8px 0 6px}
 .salus .profile-reviews:empty{display:none}
+/* En celular el botón Buscar queda solo con la flecha: tiene que verse blanca sobre el verde. */
+.salus .search-row .btn svg{color:#fff;width:20px;height:20px}

@@ -8,6 +8,7 @@ import type {
   AvailabilityRuleInput,
   DaySlot,
 } from "@/features/appointments/types";
+import type { SlotModality } from "@/types/database";
 
 export async function getOwnAvailabilityRules(
   professionalId: string,
@@ -50,12 +51,13 @@ export async function updateAvailabilityRule(
   id: string,
   startTime: string,
   endTime: string,
+  modality: SlotModality,
 ): Promise<AvailabilityRule> {
   const supabase = createClient();
 
   const { data, error } = await supabase
     .from("availability_rules")
-    .update({ start_time: startTime, end_time: endTime })
+    .update({ start_time: startTime, end_time: endTime, modality })
     .eq("id", id)
     .select("*")
     .single();

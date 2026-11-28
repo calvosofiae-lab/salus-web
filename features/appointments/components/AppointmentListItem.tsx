@@ -176,6 +176,11 @@ export function AppointmentListItem({
           <Badge variant={STATUS_VARIANT[appointment.status]}>
             {STATUS_LABELS[appointment.status]}
           </Badge>
+          {appointment.modality && (
+            <Badge variant="outline" title="Modalidad que eligió el paciente al reservar">
+              {appointment.modality === "virtual" ? "Virtual" : "Presencial"}
+            </Badge>
+          )}
           {appointment.status === "realizado" &&
             (appointment.reviewed ? (
               <Badge variant="outline" className="gap-1">

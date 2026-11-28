@@ -9,6 +9,7 @@ import {
 } from "@/repositories/availabilityRepository";
 import { getErrorMessage } from "@/lib/errors";
 import type { AvailabilityRule } from "@/features/appointments/types";
+import type { SlotModality } from "@/types/database";
 
 export function useAvailabilityRules(professionalId: string) {
   const [rules, setRules] = useState<AvailabilityRule[]>([]);
@@ -32,7 +33,12 @@ export function useAvailabilityRules(professionalId: string) {
     load();
   }, [load]);
 
-  async function addRule(dayOfWeek: number, startTime: string, endTime: string) {
+  async function addRule(
+    dayOfWeek: number,
+    startTime: string,
+    endTime: string,
+    modality: SlotModality = "ambas",
+  ) {
     setIsSaving(true);
     setError(null);
     try {
@@ -65,11 +71,16 @@ export function useAvailabilityRules(professionalId: string) {
     }
   }
 
-  async function updateRule(id: string, startTime: string, endTime: string) {
+  async function updateRule(
+    id: string,
+    startTime: string,
+    endTime: string,
+    modality: SlotModality,
+  ) {
     setIsSaving(true);
     setError(null);
     try {
-      await updateAvailabilityRule(id, startTime, endTime);
+      await updateAvailabilityRule(id, startTime, endTime, modality);
       await load();
       return true;
     } catch (err) {

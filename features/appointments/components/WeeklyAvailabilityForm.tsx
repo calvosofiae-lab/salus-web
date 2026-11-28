@@ -6,6 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAvailabilityRules } from "@/features/appointments/hooks/useAvailabilityRules";
 import type { AvailabilityRule } from "@/features/appointments/types";
+import type { SlotModality } from "@/types/database";
+
+// Modalidad de cada franja (20261129000000): la reserva pública muestra cada horario como
+// virtual, presencial o las dos, y el paciente elige.
+const MODALITY_OPTIONS: { value: SlotModality; label: string }[] = [
+  { value: "ambas", label: "Virtual y presencial" },
+  { value: "virtual", label: "Solo virtual" },
+  { value: "presencial", label: "Solo presencial" },
+];
 
 // Lunes a sábado: SALUS no opera domingos.
 const DAYS = [
@@ -58,13 +67,17 @@ function RangeRow({
   rule: AvailabilityRule;
   isSaving: boolean;
   onRemove: (id: string) => void;
-  onSave: (id: string, start: string, end: string) => void;
+  onSave: (id: string, start: string, end: string, modality: SlotModality) => void;
 }) {
   const [start, setStart] = useState(rule.start_time.slice(0, 5));
   const [end, setEnd] = useState(rule.end_time.slice(0, 5));
+  const [modality, setModality] = useState<SlotModality>(rule.modality ?? "ambas");
   const [rangeError, setRangeError] = useState<string | undefined>();
 
-  const dirty = start !== rule.start_time.slice(0, 5) || end !== rule.end_time.slice(0, 5);
+  const dirty =
+    start !== rule.start_time.slice(0, 5) ||
+    end !== rule.end_time.slice(0, 5) ||
+    modality !== (rule.modality ?? "ambas");
 
   function handleSave() {
     if (start >= end) {
@@ -72,7 +85,7 @@ function RangeRow({
       return;
     }
     setRangeError(undefined);
-    onSave(rule.id, start, end);
+    onSave(rule.id, start, end, modality);
   }
 
   return (
@@ -108,6 +121,19 @@ function RangeRow({
           {TIME_OPTIONS.map((t) => (
             <option key={t} value={t}>
               {t}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Modalidad de la franja"
+          className={`${timeSelectClass} w-auto`}
+          value={modality}
+          disabled={isSaving}
+          onChange={(e) => setModality(e.target.value as SlotModality)}
+        >
+          {MODALITY_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
             </option>
           ))}
         </select>
@@ -149,7 +175,7 @@ function DayRanges({
   isSaving: boolean;
   onAdd: (day: number, start: string, end: string) => void;
   onRemove: (id: string) => void;
-  onSave: (id: string, start: string, end: string) => void;
+  onSave: (id: string, start: string, end: string, modality: SlotModality) => void;
 }) {
   const sortedRules = [...dayRules].sort((a, b) => a.start_time.localeCompare(b.start_time));
 
@@ -197,8 +223,9 @@ export function WeeklyAvailabilityForm({
         <CardTitle className="text-base text-brand-navy">Horario semanal</CardTitle>
         <p className="text-sm text-muted-foreground">
           Se atiende de lunes a sábado. Podés cargar más de una franja por día (por ejemplo,
-          mañana y tarde con un corte al mediodía). Los cambios solo afectan turnos futuros, no
-          modifican los ya reservados.
+          mañana y tarde con un corte al mediodía). En cada franja elegí si atendés virtual,
+          presencial o las dos: así lo ven los pacientes al reservar. Los cambios solo afectan
+          turnos futuros, no modifican los ya reservados.
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -229,8 +256,8 @@ export function WeeklyAvailabilityForm({
                 await removeRule(id);
                 onChanged?.();
               }}
-              onSave={async (id, start, end) => {
-                const ok = await updateRule(id, start, end);
+              onSave={async (id, start, end, modality) => {
+                const ok = await updateRule(id, start, end, modality);
                 if (ok) onChanged?.();
               }}
             />

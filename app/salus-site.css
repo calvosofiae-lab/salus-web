@@ -501,3 +501,9 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .profile-reviews:empty{display:none}
 /* En celular el botón Buscar queda solo con la flecha: tiene que verse blanca sobre el verde. */
 .salus .search-row .btn svg{color:#fff;width:20px;height:20px}
+/* Turnos disponibles: lugar para presencial y los 7 días en una sola fila. */
+.salus .ag-place{display:flex;flex-wrap:wrap;gap:10px;margin:-4px 0 16px}
+.salus .ag-place label{display:grid;gap:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.salus .ag-place select{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;font-size:15px;font-weight:600;color:var(--navy);text-transform:none;letter-spacing:0;min-width:220px}
+.salus #profesionales .days{grid-template-columns:repeat(7,minmax(64px,1fr))}
+.salus .brand-word small{white-space:nowrap}

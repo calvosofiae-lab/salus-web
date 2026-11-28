@@ -60,7 +60,11 @@ test.describe("Portada", () => {
     await page.getByRole("tab", { name: "Turnos disponibles" }).click();
     await expect(page.locator(".arow").first()).toBeVisible();
     await page.locator(".modtabs").getByRole("button", { name: "Presencial" }).click();
+    // Presencial pide primero el lugar: no se mezclan turnos de distintas provincias.
+    await expect(page.locator(".arow")).toHaveCount(0);
+    await page.getByLabel("¿Dónde querés ir a consulta?").last().selectOption("CABA");
     await expect(page.locator(".arow").first()).toBeVisible();
+    await expect(page.locator(".arow .nm small").first()).toContainText("CABA");
   });
 
   test("el test de tres preguntas sugiere profesionales", async ({ page }) => {

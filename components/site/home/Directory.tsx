@@ -4,7 +4,12 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/site/icons";
 import { ProCard } from "@/components/site/home/ProCard";
-import { ModeIcon, bookingHref, modeClass, modeTitle } from "@/components/site/home/SlotChip";
+import {
+  ModeIcon,
+  bookingHref,
+  modeClass,
+  modeTitle,
+} from "@/components/site/home/SlotChip";
 import {
   dayParts,
   featuredLabel,
@@ -33,14 +38,23 @@ const QUICK: [string, string][] = [
   ["os", "Obra social o reintegro"],
 ];
 
-const FILTER_LABELS: Partial<Record<keyof SiteFilters, (f: SiteFilters) => string>> = {
+const FILTER_LABELS: Partial<
+  Record<keyof SiteFilters, (f: SiteFilters) => string>
+> = {
   q: (f) => (f.q.trim() ? `“${f.q.trim()}”` : ""),
   reason: (f) => f.reason,
-  profession: (f) => ({ psicologo: "Psicología", psiquiatra: "Psiquiatría", "": "" })[f.profession],
-  modality: (f) => ({ virtual: "Virtual", presencial: "Presencial", "": "" })[f.modality],
+  profession: (f) =>
+    ({ psicologo: "Psicología", psiquiatra: "Psiquiatría", "": "" })[
+      f.profession
+    ],
+  modality: (f) =>
+    ({ virtual: "Virtual", presencial: "Presencial", "": "" })[f.modality],
   province: (f) => (f.province ? `En ${f.province}` : ""),
   coverage: (f) => (f.coverage ? "Obra social o reintegro" : ""),
-  gender: (f) => ({ mujer: "Profesional mujer", hombre: "Profesional hombre", "": "" })[f.gender],
+  gender: (f) =>
+    ({ mujer: "Profesional mujer", hombre: "Profesional hombre", "": "" })[
+      f.gender
+    ],
 };
 
 export function Directory({
@@ -54,7 +68,10 @@ export function Directory({
   slots: Record<string, SiteSlot[]>;
   days: string[];
   filters: SiteFilters;
-  setFilter: <K extends keyof SiteFilters>(key: K, value: SiteFilters[K]) => void;
+  setFilter: <K extends keyof SiteFilters>(
+    key: K,
+    value: SiteFilters[K],
+  ) => void;
 }) {
   const [view, setView] = useState<"pros" | "turnos">("pros");
   const [shown, setShown] = useState(PAGE);
@@ -74,14 +91,18 @@ export function Directory({
   const rest = list.length - shown;
 
   return (
-    <section className="sec" id="profesionales" style={{ background: "#F3EFE7" }}>
+    <section
+      className="sec"
+      id="profesionales"
+      style={{ background: "#F3EFE7" }}
+    >
       <div className="wrap">
         <div className="sec-head">
           <span className="eyebrow">Profesionales</span>
           <h2>Conocé a la red</h2>
           <p className="lead">
-            Cada perfil muestra cómo trabaja, su matrícula y el valor de la sesión. Tocá una tarjeta
-            para ver más y reservar.
+            Cada perfil muestra cómo trabaja, su matrícula y el valor de la
+            sesión. Tocá una tarjeta para ver más y reservar.
           </p>
         </div>
 
@@ -124,7 +145,8 @@ export function Directory({
               ))}
             </div>
             <span className="count">
-              <b>{list.length}</b> {list.length === 1 ? "profesional" : "profesionales"}
+              <b>{list.length}</b>{" "}
+              {list.length === 1 ? "profesional" : "profesionales"}
             </span>
           </div>
         )}
@@ -152,26 +174,42 @@ export function Directory({
           <>
             <div className="grid">
               {list.length ? (
-                list.slice(0, shown).map((p) => <ProCard key={p.id} pro={p} slots={slots[p.id] ?? []} />)
+                list
+                  .slice(0, shown)
+                  .map((p) => (
+                    <ProCard key={p.id} pro={p} slots={slots[p.id] ?? []} />
+                  ))
               ) : (
                 <div className="empty">
-                  No encontramos profesionales con esos filtros. Probá sacando alguno.
+                  No encontramos profesionales con esos filtros. Probá sacando
+                  alguno.
                 </div>
               )}
             </div>
             {rest > 0 && (
               <div className="more-wrap">
-                <button className="btn btn-ghost" type="button" onClick={() => setShown((s) => s + PAGE)}>
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => setShown((s) => s + PAGE)}
+                >
                   Ver más profesionales ({rest})
                 </button>
               </div>
             )}
           </>
         ) : (
-          <NetworkAgenda list={list} slots={slots} days={days} />
+          <NetworkAgenda
+            list={list}
+            slots={slots}
+            days={days}
+            initialProvince={filters.province}
+          />
         )}
 
-        <p className="dir-note">Atención independiente bajo matrícula profesional habilitante.</p>
+        <p className="dir-note">
+          Atención independiente bajo matrícula profesional habilitante.
+        </p>
       </div>
     </section>
   );
@@ -189,29 +227,81 @@ function NetworkAgenda({
   list,
   slots,
   days,
+  initialProvince,
 }: {
   list: SitePro[];
   slots: Record<string, SiteSlot[]>;
   days: string[];
+  initialProvince: string;
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("");
+  const [mode, setMode] = useState<Mode>(initialProvince ? "presencial" : "");
   const [picked, setPicked] = useState<string | null>(null);
+  // Para presencial hay que elegir dónde: nadie viaja de provincia para una sesión.
+  const [province, setProvince] = useState(initialProvince);
+  const [city, setCity] = useState("");
 
   const pool = useMemo(
-    () => list.flatMap((p) => (slots[p.id] ?? []).map((s) => ({ ...s, pro: p }))),
+    () =>
+      list.flatMap((p) => (slots[p.id] ?? []).map((s) => ({ ...s, pro: p }))),
     [list, slots],
   );
-  const counts = days.map((d) => pool.filter((s) => s.date === d && fitsMode(s, mode)).length);
+
+  // Provincias y ciudades con turnos presenciales libres, con la cantidad de profesionales.
+  const places = useMemo(() => {
+    const byProvince = new Map<
+      string,
+      { pros: Set<string>; cities: Map<string, Set<string>> }
+    >();
+    for (const s of pool) {
+      if (!fitsMode(s, "presencial") || !s.pro.province) continue;
+      const entry = byProvince.get(s.pro.province) ?? {
+        pros: new Set(),
+        cities: new Map(),
+      };
+      entry.pros.add(s.pro.id);
+      if (
+        s.pro.city &&
+        s.pro.city !== s.pro.province &&
+        s.pro.city !== "General"
+      ) {
+        const c = entry.cities.get(s.pro.city) ?? new Set<string>();
+        c.add(s.pro.id);
+        entry.cities.set(s.pro.city, c);
+      }
+      byProvince.set(s.pro.province, entry);
+    }
+    return byProvince;
+  }, [pool]);
+  const provinceList = [...places.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0], "es"),
+  );
+  const cityList = province
+    ? [...(places.get(province)?.cities.entries() ?? [])].sort((a, b) =>
+        a[0].localeCompare(b[0], "es"),
+      )
+    : [];
+  const needsPlace = mode === "presencial" && !province;
+
+  const inScope = (s: SiteSlot & { pro: SitePro }) =>
+    fitsMode(s, mode) &&
+    (mode !== "presencial" ||
+      (s.pro.province === province && (!city || s.pro.city === city)));
+
+  const counts = days.map((d) =>
+    needsPlace ? 0 : pool.filter((s) => s.date === d && inScope(s)).length,
+  );
   const total = counts.reduce((a, b) => a + b, 0);
   const firstWithSlots = days[counts.findIndex((c) => c > 0)] ?? days[0];
-  const day = picked && counts[days.indexOf(picked)] > 0 ? picked : firstWithSlots;
+  const day =
+    picked && counts[days.indexOf(picked)] > 0 ? picked : firstWithSlots;
 
   const daySlots = pool
-    .filter((s) => s.date === day && fitsMode(s, mode))
+    .filter((s) => s.date === day && inScope(s))
     .sort(
       (a, b) =>
-        a.time.localeCompare(b.time) || Number(isFeatured(b.pro)) - Number(isFeatured(a.pro)),
+        a.time.localeCompare(b.time) ||
+        Number(isFeatured(b.pro)) - Number(isFeatured(a.pro)),
     );
   const blocks: [string, (s: SiteSlot) => boolean][] = [
     ["Mañana", (s) => hourOf(s.time) < 12],
@@ -223,10 +313,18 @@ function NetworkAgenda({
     <div>
       <div className="ag-top">
         <div className="modtabs">
-          <button type="button" className={mode === "" ? "on" : ""} onClick={() => setMode("")}>
+          <button
+            type="button"
+            className={mode === "" ? "on" : ""}
+            onClick={() => setMode("")}
+          >
             Todos
           </button>
-          <button type="button" className={mode === "virtual" ? "on" : ""} onClick={() => setMode("virtual")}>
+          <button
+            type="button"
+            className={mode === "virtual" ? "on" : ""}
+            onClick={() => setMode("virtual")}
+          >
             <Icon name="i-video" />
             Virtual
           </button>
@@ -239,90 +337,155 @@ function NetworkAgenda({
             Presencial
           </button>
         </div>
-        <span className="count">
-          <b>{total}</b> turnos libres en los próximos {days.length} días
-        </span>
+        {!needsPlace && (
+          <span className="count">
+            <b>{total}</b> turnos libres en los próximos {days.length} días
+          </span>
+        )}
       </div>
-      <div className="days">
-        {days.map((d, i) => {
-          const { dow, day: n } = dayParts(d);
-          return (
-            <button
-              key={d}
-              type="button"
-              className={`day${d === day ? " on" : ""}`}
-              disabled={!counts[i]}
-              onClick={() => setPicked(d)}
+      {mode === "presencial" && (
+        <div className="ag-place">
+          <label>
+            ¿Dónde querés ir a consulta?
+            <select
+              value={province}
+              onChange={(e) => {
+                setProvince(e.target.value);
+                setCity("");
+                setPicked(null);
+              }}
             >
-              <small>{i === 0 ? "Hoy" : dow}</small>
-              <b>{n}</b>
-              <i>{counts[i]} libres</i>
-            </button>
-          );
-        })}
-      </div>
-      {daySlots.length ? (
-        blocks.map(([title, fits]) => {
-          const rows = daySlots.filter(fits);
-          if (!rows.length) return null;
-          return (
-            <div className="tblock" key={title}>
-              <h4>
-                {title} · {rows.length}
-              </h4>
-              <div className="arows">
-                {rows.map((s) => {
-                  const p = s.pro;
-                  const shownMode = mode || s.modality;
-                  const href = bookingHref(p.id, s, mode || undefined);
-                  const dest = featuredLabel(p);
-                  return (
-                    <div
-                      key={`${p.id}-${s.time}`}
-                      className="arow"
-                      tabIndex={0}
-                      role="link"
-                      aria-label={`Reservar con ${p.name} a las ${s.time}`}
-                      onClick={() => router.push(href)}
-                      onKeyDown={(e) => e.key === "Enter" && router.push(href)}
-                    >
-                      <span className="t">{s.time}</span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.photo} alt="" />
-                      <span className="nm">
-                        <b>
-                          {p.name}
-                          {dest && (
-                            <span
-                              className="badge-dest"
-                              style={{ margin: "0 0 0 4px", verticalAlign: 2 }}
-                            >
-                              {dest}
-                            </span>
-                          )}
-                        </b>
-                        <small>
-                          <span
-                            className={`ns ${modeClass(shownMode)}`}
-                            style={{ padding: "2px 7px", fontSize: 11.5, cursor: "inherit" }}
-                          >
-                            <ModeIcon modality={shownMode} />
-                            {modeTitle(shownMode)}
-                          </span>{" "}
-                          {shownMode !== "virtual" && placeOf(p) ? `${placeOf(p)} · ` : ""}
-                          {p.orientations[0] ? orientationLabel(p.orientations[0]) : proTitle(p)}
-                        </small>
-                      </span>
-                      <span className="pr">{formatFee(p.fee)}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })
+              <option value="">Elegí una provincia</option>
+              {provinceList.map(([name, info]) => (
+                <option key={name} value={name}>
+                  {name} ({info.pros.size})
+                </option>
+              ))}
+            </select>
+          </label>
+          {cityList.length > 1 && (
+            <label>
+              Ciudad
+              <select
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setPicked(null);
+                }}
+              >
+                <option value="">Toda la provincia</option>
+                {cityList.map(([name, ids]) => (
+                  <option key={name} value={name}>
+                    {name} ({ids.size})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+      {needsPlace ? (
+        <div className="empty">
+          Elegí la provincia donde querés ir a consulta y te mostramos los
+          turnos presenciales de ahí.
+        </div>
       ) : (
-        <div className="empty">No hay turnos con esos filtros ese día.</div>
+        <>
+          <div className="days">
+            {days.map((d, i) => {
+              const { dow, day: n } = dayParts(d);
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  className={`day${d === day ? " on" : ""}`}
+                  disabled={!counts[i]}
+                  onClick={() => setPicked(d)}
+                >
+                  <small>{i === 0 ? "Hoy" : dow}</small>
+                  <b>{n}</b>
+                  <i>{counts[i]} libres</i>
+                </button>
+              );
+            })}
+          </div>
+          {daySlots.length ? (
+            blocks.map(([title, fits]) => {
+              const rows = daySlots.filter(fits);
+              if (!rows.length) return null;
+              return (
+                <div className="tblock" key={title}>
+                  <h4>
+                    {title} · {rows.length}
+                  </h4>
+                  <div className="arows">
+                    {rows.map((s) => {
+                      const p = s.pro;
+                      const shownMode = mode || s.modality;
+                      const href = bookingHref(p.id, s, mode || undefined);
+                      const dest = featuredLabel(p);
+                      return (
+                        <div
+                          key={`${p.id}-${s.time}`}
+                          className="arow"
+                          tabIndex={0}
+                          role="link"
+                          aria-label={`Reservar con ${p.name} a las ${s.time}`}
+                          onClick={() => router.push(href)}
+                          onKeyDown={(e) =>
+                            e.key === "Enter" && router.push(href)
+                          }
+                        >
+                          <span className="t">{s.time}</span>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={p.photo} alt="" />
+                          <span className="nm">
+                            <b>
+                              {p.name}
+                              {dest && (
+                                <span
+                                  className="badge-dest"
+                                  style={{
+                                    margin: "0 0 0 4px",
+                                    verticalAlign: 2,
+                                  }}
+                                >
+                                  {dest}
+                                </span>
+                              )}
+                            </b>
+                            <small>
+                              <span
+                                className={`ns ${modeClass(shownMode)}`}
+                                style={{
+                                  padding: "2px 7px",
+                                  fontSize: 11.5,
+                                  cursor: "inherit",
+                                }}
+                              >
+                                <ModeIcon modality={shownMode} />
+                                {modeTitle(shownMode)}
+                              </span>{" "}
+                              {shownMode !== "virtual" && placeOf(p)
+                                ? `${placeOf(p)} · `
+                                : ""}
+                              {p.orientations[0]
+                                ? orientationLabel(p.orientations[0])
+                                : proTitle(p)}
+                            </small>
+                          </span>
+                          <span className="pr">{formatFee(p.fee)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="empty">No hay turnos con esos filtros ese día.</div>
+          )}
+        </>
       )}
     </div>
   );

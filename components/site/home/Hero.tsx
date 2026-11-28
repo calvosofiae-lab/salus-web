@@ -20,10 +20,11 @@ const QUICK_REASONS: [string, string][] = [
 // Fotos de profesionales girando alrededor del logo. Solo se usan las que tienen foto propia.
 function Orbit({ pros }: { pros: SitePro[] }) {
   const router = useRouter();
-  const withPhoto = useMemo(
-    () => pros.filter((p) => !p.photo.startsWith("/avatar-")),
-    [pros],
-  );
+  // Si hay pocas con foto propia, se completa con el resto para no dejar la órbita vacía.
+  const withPhoto = useMemo(() => {
+    const real = pros.filter((p) => !p.photo.startsWith("/avatar-"));
+    return real.length >= ORBIT ? real : [...real, ...pros.filter((p) => p.photo.startsWith("/avatar-"))];
+  }, [pros]);
   const [shown, setShown] = useState<number[]>(() =>
     Array.from({ length: Math.min(ORBIT, withPhoto.length) }, (_, i) => i),
   );

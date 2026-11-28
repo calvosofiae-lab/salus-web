@@ -82,7 +82,7 @@ export function UpdatePasswordForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="border-t-4 border-t-brand-teal">
+      <Card>
         <CardHeader>
           <CardTitle className="text-2xl text-brand-navy">Restablecer contraseña</CardTitle>
           <CardDescription>Ingresá tu nueva contraseña</CardDescription>

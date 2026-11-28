@@ -47,6 +47,7 @@ export function useAvailabilityRules(professionalId: string) {
         day_of_week: dayOfWeek,
         start_time: startTime,
         end_time: endTime,
+        modality,
       });
       await load();
       return true;

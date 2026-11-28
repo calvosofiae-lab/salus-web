@@ -3,8 +3,6 @@ import { PROFESSION_LABELS } from "@/features/professionals/constants";
 import { formatLicense } from "@/features/professionals/lib/license";
 import { ReviewForm } from "@/features/reviews/components/ReviewForm";
 import { getDefaultAvatar } from "@/lib/avatar";
-import { SiteHeader } from "@/components/salus/site-header";
-import "@/app/salus.css";
 
 export async function ReviewPageContent({
   params,
@@ -20,16 +18,11 @@ export async function ReviewPageContent({
 
   if (error || !context) {
     return (
-      <>
-        <div className="salus salus--header-only">
-          <SiteHeader />
-        </div>
-        <div className="max-w-md mx-auto p-6">
-          <p className="text-sm text-red-500">
-            {error?.message ?? "No pudimos cargar los datos de este turno."}
-          </p>
-        </div>
-      </>
+      <div className="max-w-md mx-auto p-6">
+        <p className="text-sm text-red-500">
+          {error?.message ?? "No pudimos cargar los datos de este turno."}
+        </p>
+      </div>
     );
   }
 
@@ -45,14 +38,10 @@ export async function ReviewPageContent({
   const hora = context.start_time.slice(0, 5);
 
   return (
-    <>
-      <div className="salus salus--header-only">
-        <SiteHeader />
-      </div>
-      <div className="max-w-md mx-auto p-6 flex flex-col gap-6">
+    <div className="max-w-md mx-auto p-6 flex flex-col gap-6">
         <h1 className="text-2xl font-semibold text-brand-navy">Calificá tu turno</h1>
 
-        <div className="flex items-center gap-4 rounded-lg border p-4">
+        <div className="flex items-center gap-4 rounded-[22px] border bg-white p-4 shadow-[0_8px_28px_-10px_rgba(27,47,72,.16)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={context.professional_photo_url || getDefaultAvatar(context.professional_gender)}
@@ -76,7 +65,6 @@ export async function ReviewPageContent({
         </p>
 
         <ReviewForm token={token} />
-      </div>
-    </>
+    </div>
   );
 }

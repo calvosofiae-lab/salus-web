@@ -41,7 +41,7 @@ export function ForgotPasswordForm({
         <Card
           role="status"
           aria-live="polite"
-          className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200 border-t-4 border-t-brand-teal"
+          className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200"
         >
           <CardHeader>
             <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-brand-teal/10">
@@ -58,7 +58,7 @@ export function ForgotPasswordForm({
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-t-4 border-t-brand-teal">
+        <Card>
           <CardHeader>
             <CardTitle className="text-2xl text-brand-navy">Restablecer contraseña</CardTitle>
             <CardDescription>

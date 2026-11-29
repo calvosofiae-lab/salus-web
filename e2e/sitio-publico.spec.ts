@@ -67,10 +67,27 @@ test.describe("Portada", () => {
     await expect(page.locator(".arow .nm small").first()).toContainText("CABA");
   });
 
-  test("el test de tres preguntas sugiere profesionales", async ({ page }) => {
+  test("el test de elegir pregunta la provincia y solo sugiere a quien puede atender", async ({
+    page,
+  }) => {
     await page.goto("/");
     const matcher = page.locator(".matcher");
     await matcher.getByRole("button", { name: /^Presencial/ }).click();
+    // Presencial pide la provincia: no recomienda consultorios de otro lado.
+    await matcher.getByLabel("Provincia").selectOption("CABA");
+    await matcher.getByRole("button", { name: "Seguir" }).click();
+    await matcher.getByRole("button", { name: /No sé, recomendame/ }).click();
+    await matcher.getByRole("button", { name: /No, particular/ }).click();
+    const results = matcher.locator(".res");
+    await expect(results.first()).toBeVisible();
+    for (const text of await results.allTextContents()) expect(text).toContain("CABA");
+  });
+
+  test("el test de elegir en virtual no pregunta la provincia", async ({ page }) => {
+    await page.goto("/");
+    const matcher = page.locator(".matcher");
+    await matcher.getByRole("button", { name: /^Virtual/ }).click();
+    await expect(matcher.getByRole("heading", { name: "¿Qué tipo de espacio buscás?" })).toBeVisible();
     await matcher.getByRole("button", { name: /No sé, recomendame/ }).click();
     await matcher.getByRole("button", { name: /No, particular/ }).click();
     await expect(matcher.locator(".res")).toHaveCount(3);

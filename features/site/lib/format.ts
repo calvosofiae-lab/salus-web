@@ -32,6 +32,40 @@ export function placeOf(p: Pick<SitePro, "city" | "province">): string {
   return p.province ? `${p.city}, ${p.province}` : p.city;
 }
 
+/** Ciudad donde atiende ("Rosario"); si no cargó ciudad, la provincia ("CABA"). */
+export function cityOf(p: Pick<SitePro, "city" | "province">): string {
+  const city = p.city?.trim();
+  if (city && city !== p.province && city !== "General") return city;
+  return p.province ?? "";
+}
+
+/** Clave única de lugar: dos ciudades con el mismo nombre en provincias distintas no se mezclan. */
+export const placeKey = (p: Pick<SitePro, "city" | "province">) => `${p.province ?? ""}|${cityOf(p)}`;
+
+export type CityGroup = { province: string; cities: { key: string; name: string; count: number }[] };
+
+/** Ciudades agrupadas por provincia, con cuántas profesionales hay en cada una. */
+export function citiesByProvince(pros: Pick<SitePro, "id" | "city" | "province">[]): CityGroup[] {
+  const byProvince = new Map<string, Map<string, { name: string; ids: Set<string> }>>();
+  for (const p of pros) {
+    if (!p.province) continue;
+    const cities = byProvince.get(p.province) ?? new Map();
+    const key = placeKey(p);
+    const entry = cities.get(key) ?? { name: cityOf(p), ids: new Set<string>() };
+    entry.ids.add(p.id);
+    cities.set(key, entry);
+    byProvince.set(p.province, cities);
+  }
+  return [...byProvince.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0], "es"))
+    .map(([province, cities]) => ({
+      province,
+      cities: [...cities.entries()]
+        .map(([key, c]) => ({ key, name: c.name, count: c.ids.size }))
+        .sort((a, b) => a.name.localeCompare(b.name, "es")),
+    }));
+}
+
 /** Obra social o factura para reintegro. */
 export function hasCoverage(p: Pick<SitePro, "coverage" | "insurances">): boolean {
   return p.coverage.includes("obra_social") || p.insurances.some((i) => /reintegro/i.test(i));

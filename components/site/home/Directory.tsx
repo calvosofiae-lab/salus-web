@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/site/icons";
+import { CityOptions } from "@/components/site/home/CityOptions";
 import { ProCard } from "@/components/site/home/ProCard";
 import {
   ModeIcon,
@@ -17,8 +18,10 @@ import {
   hourOf,
   isFeatured,
   orientationLabel,
+  placeKey,
   placeOf,
   proTitle,
+  citiesByProvince,
 } from "@/features/site/lib/format";
 import type { SiteFilters } from "@/features/site/lib/filters";
 import type { SitePro, SiteSlot } from "@/features/site/types";
@@ -237,9 +240,9 @@ function NetworkAgenda({
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialProvince ? "presencial" : "");
   const [picked, setPicked] = useState<string | null>(null);
-  // Para presencial hay que elegir dónde: nadie viaja de provincia para una sesión.
-  const [province, setProvince] = useState(initialProvince);
-  const [city, setCity] = useState("");
+  // Para presencial hay que elegir la ciudad: las provincias son enormes y nadie cruza media
+  // provincia para una sesión.
+  const [place, setPlace] = useState("");
 
   const pool = useMemo(
     () =>
@@ -247,46 +250,23 @@ function NetworkAgenda({
     [list, slots],
   );
 
-  // Provincias y ciudades con turnos presenciales libres, con la cantidad de profesionales.
-  const places = useMemo(() => {
-    const byProvince = new Map<
-      string,
-      { pros: Set<string>; cities: Map<string, Set<string>> }
-    >();
-    for (const s of pool) {
-      if (!fitsMode(s, "presencial") || !s.pro.province) continue;
-      const entry = byProvince.get(s.pro.province) ?? {
-        pros: new Set(),
-        cities: new Map(),
-      };
-      entry.pros.add(s.pro.id);
-      if (
-        s.pro.city &&
-        s.pro.city !== s.pro.province &&
-        s.pro.city !== "General"
-      ) {
-        const c = entry.cities.get(s.pro.city) ?? new Set<string>();
-        c.add(s.pro.id);
-        entry.cities.set(s.pro.city, c);
-      }
-      byProvince.set(s.pro.province, entry);
-    }
-    return byProvince;
+  // Ciudades con turnos presenciales libres, agrupadas por provincia, con cuántas profesionales.
+  const cityGroups = useMemo(() => {
+    const pros = new Map<string, SitePro>();
+    for (const s of pool) if (fitsMode(s, "presencial")) pros.set(s.pro.id, s.pro);
+    return citiesByProvince([...pros.values()]);
   }, [pool]);
-  const provinceList = [...places.entries()].sort((a, b) =>
-    a[0].localeCompare(b[0], "es"),
-  );
-  const cityList = province
-    ? [...(places.get(province)?.cities.entries() ?? [])].sort((a, b) =>
-        a[0].localeCompare(b[0], "es"),
-      )
-    : [];
-  const needsPlace = mode === "presencial" && !province;
+  // Si ya se filtró una provincia arriba y tiene una sola ciudad, se elige sola.
+  const onlyCity =
+    cityGroups.length === 1 && cityGroups[0].cities.length === 1
+      ? cityGroups[0].cities[0].key
+      : "";
+  const city = place || (initialProvince ? onlyCity : "");
+  const needsPlace = mode === "presencial" && !city;
 
   const inScope = (s: SiteSlot & { pro: SitePro }) =>
     fitsMode(s, mode) &&
-    (mode !== "presencial" ||
-      (s.pro.province === province && (!city || s.pro.city === city)));
+    (mode !== "presencial" || placeKey(s.pro) === city);
 
   const counts = days.map((d) =>
     needsPlace ? 0 : pool.filter((s) => s.date === d && inScope(s)).length,
@@ -346,47 +326,23 @@ function NetworkAgenda({
       {mode === "presencial" && (
         <div className="ag-place">
           <label>
-            ¿Dónde querés ir a consulta?
+            ¿En qué ciudad querés ir a consulta?
             <select
-              value={province}
+              value={city}
               onChange={(e) => {
-                setProvince(e.target.value);
-                setCity("");
+                setPlace(e.target.value);
                 setPicked(null);
               }}
             >
-              <option value="">Elegí una provincia</option>
-              {provinceList.map(([name, info]) => (
-                <option key={name} value={name}>
-                  {name} ({info.pros.size})
-                </option>
-              ))}
+              <option value="">Elegí una ciudad</option>
+              <CityOptions groups={cityGroups} showCount />
             </select>
           </label>
-          {cityList.length > 1 && (
-            <label>
-              Ciudad
-              <select
-                value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
-                  setPicked(null);
-                }}
-              >
-                <option value="">Toda la provincia</option>
-                {cityList.map(([name, ids]) => (
-                  <option key={name} value={name}>
-                    {name} ({ids.size})
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </div>
       )}
       {needsPlace ? (
         <div className="empty">
-          Elegí la provincia donde querés ir a consulta y te mostramos los
+          Elegí la ciudad donde querés ir a consulta y te mostramos los
           turnos presenciales de ahí.
         </div>
       ) : (

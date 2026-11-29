@@ -60,30 +60,37 @@ test.describe("Portada", () => {
     await page.getByRole("tab", { name: "Turnos disponibles" }).click();
     await expect(page.locator(".arow").first()).toBeVisible();
     await page.locator(".modtabs").getByRole("button", { name: "Presencial" }).click();
-    // Presencial pide primero el lugar: no se mezclan turnos de distintas provincias.
+    // Presencial pide primero la ciudad: no se mezclan turnos de lugares distintos.
     await expect(page.locator(".arow")).toHaveCount(0);
-    await page.getByLabel("¿Dónde querés ir a consulta?").last().selectOption("CABA");
+    const place = page.getByLabel("¿En qué ciudad querés ir a consulta?");
+    await place.selectOption("CABA|CABA");
     await expect(page.locator(".arow").first()).toBeVisible();
-    await expect(page.locator(".arow .nm small").first()).toContainText("CABA");
+    for (const t of await page.locator(".arow .nm small").allTextContents()) expect(t).toContain("CABA");
+    await place.selectOption("Santa Fe|Rosario");
+    await expect(page.locator(".arow").first()).toBeVisible();
+    for (const t of await page.locator(".arow .nm small").allTextContents()) expect(t).toContain("Rosario");
   });
 
-  test("el test de elegir pregunta la provincia y solo sugiere a quien puede atender", async ({
+  test("el test de elegir pregunta la ciudad y solo sugiere a quien puede atender", async ({
     page,
   }) => {
     await page.goto("/");
     const matcher = page.locator(".matcher");
     await matcher.getByRole("button", { name: /^Presencial/ }).click();
-    // Presencial pide la provincia: no recomienda consultorios de otro lado.
-    await matcher.getByLabel("Provincia").selectOption("CABA");
+    // Presencial pide la ciudad: no recomienda consultorios de otro lado.
+    await matcher.getByLabel("Ciudad").selectOption("CABA|CABA");
     await matcher.getByRole("button", { name: "Seguir" }).click();
     await matcher.getByRole("button", { name: /No sé, recomendame/ }).click();
-    await matcher.getByRole("button", { name: /No, particular/ }).click();
+    await matcher.getByRole("button", { name: /Sí, de mi prepaga/ }).click();
     const results = matcher.locator(".res");
     await expect(results.first()).toBeVisible();
-    for (const text of await results.allTextContents()) expect(text).toContain("CABA");
+    for (const text of await results.allTextContents()) {
+      expect(text).toContain("CABA");
+      expect(text).toMatch(/\d+%coincide/);
+    }
   });
 
-  test("el test de elegir en virtual no pregunta la provincia", async ({ page }) => {
+  test("el test de elegir en virtual no pregunta la ciudad", async ({ page }) => {
     await page.goto("/");
     const matcher = page.locator(".matcher");
     await matcher.getByRole("button", { name: /^Virtual/ }).click();

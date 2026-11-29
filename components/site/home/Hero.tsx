@@ -62,7 +62,7 @@ function Orbit({ pros }: { pros: SitePro[] }) {
 
   return (
     <div className="orbit-wrap" aria-hidden="false">
-      <div className="ring">
+      <div className="orbit-ring">
         <svg className="lines" viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="42" />
           {points.map((pt, i) => (

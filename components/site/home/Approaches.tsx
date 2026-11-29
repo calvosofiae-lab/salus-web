@@ -3,10 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { APPROACHES } from "@/components/site/HomeSections";
+import { CityOptions } from "@/components/site/home/CityOptions";
 import {
   attendsInPerson,
+  citiesByProvince,
   hasCoverage,
   orientationLabel,
+  placeKey,
   placeOf,
   proTitle,
 } from "@/features/site/lib/format";
@@ -45,15 +48,15 @@ const CHOICES: Record<Exclude<Key, "place">, { title: string; options: [string, 
   },
 };
 
-// Si busca presencial (o le da igual) se pregunta dónde vive: nadie viaja de provincia para ir
-// a sesión. Solo virtual no lo necesita.
+// Si busca presencial (o le da igual) se pregunta en qué ciudad: las provincias son enormes y
+// nadie cruza media provincia para ir a sesión. Solo virtual no lo necesita.
 const stepsFor = (a: Answers): Key[] =>
   a.mod === "virtual" ? ["mod", "ap", "re"] : ["mod", "place", "ap", "re"];
 
 // Quién puede atenderla según modalidad y lugar.
 function reachable(p: SitePro, a: Answers): boolean {
   const online = p.modality.includes("virtual");
-  const inPlace = attendsInPerson(p) && (!a.place || p.province === a.place);
+  const inPlace = attendsInPerson(p) && (!a.place || placeKey(p) === a.place);
   if (a.mod === "virtual") return online;
   if (a.mod === "presencial") return inPlace;
   return online || inPlace;
@@ -77,8 +80,7 @@ function Matcher({ pros }: { pros: SitePro[] }) {
   const steps = stepsFor(answers);
   const done = index >= steps.length;
   const current = steps[index];
-  const provinces = [...new Set(pros.filter(attendsInPerson).map((p) => p.province).filter(Boolean))]
-    .sort((x, y) => String(x).localeCompare(String(y), "es")) as string[];
+  const cityGroups = citiesByProvince(pros.filter(attendsInPerson));
 
   const answer = (key: Key, value: string) => {
     const next = { ...answers, [key]: value };
@@ -93,7 +95,7 @@ function Matcher({ pros }: { pros: SitePro[] }) {
         .sort((x, y) => y.hits - x.hits || y.p.reviewCount - x.p.reviewCount)
         .slice(0, 3)
     : [];
-  const placeText = answers.place ? ` en ${answers.place}` : "";
+  const placeText = answers.place ? ` en ${answers.place.split("|")[1]}` : "";
 
   return (
     <div className="matcher">
@@ -118,20 +120,16 @@ function Matcher({ pros }: { pros: SitePro[] }) {
       ))}
 
       <div className={`q${!done && current === "place" ? " on" : ""}`}>
-        <h4>¿En qué provincia te queda cómodo ir a consulta?</h4>
+        <h4>¿En qué ciudad te queda cómodo ir a consulta?</h4>
         <div className="opts">
           <select
             className="opt"
-            aria-label="Provincia"
+            aria-label="Ciudad"
             value={placeDraft}
             onChange={(e) => setPlaceDraft(e.target.value)}
           >
-            <option value="">Elegí una provincia</option>
-            {provinces.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
+            <option value="">Elegí una ciudad</option>
+            <CityOptions groups={cityGroups} />
           </select>
           <button
             type="button"
@@ -174,15 +172,15 @@ function Matcher({ pros }: { pros: SitePro[] }) {
                   <b>{p.name}</b>
                   <small>
                     {p.orientations[0] ? orientationLabel(p.orientations[0]) : proTitle(p)} ·{" "}
-                    {attendsInPerson(p) && placeOf(p) && answers.mod !== "virtual" && (!answers.place || p.province === answers.place)
+                    {attendsInPerson(p) && placeOf(p) && answers.mod !== "virtual" && (!answers.place || placeKey(p) === answers.place)
                       ? placeOf(p)
                       : "Virtual"}
                     {hasCoverage(p) ? " · Obra social o reintegro" : ""}
                   </small>
                 </div>
                 {asked > 0 && (
-                  <span className="pct" title="Coincidencias con lo que buscás">
-                    {hits}/{asked}
+                  <span className="pct" title="Cuánto coincide con lo que buscás">
+                    {Math.round((hits / asked) * 100)}%<small>coincide</small>
                   </span>
                 )}
               </Link>

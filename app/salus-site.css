@@ -111,12 +111,12 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 /* Orbit */
 .salus .orbit-wrap{position:relative;width:min(540px,92vw);aspect-ratio:1;margin-inline:auto;animation:fadeIn 1.2s .2s both}
 @keyframes fadeIn{from{opacity:0;transform:scale(.96)}}
-.salus .ring{position:absolute;inset:0;animation:spin 80s linear infinite}
-.salus .ring svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.salus .ring .lines line{stroke:var(--sage);stroke-width:.18;stroke-dasharray:.8 1.2;opacity:.55}
-.salus .ring .lines circle{fill:none;stroke:rgba(77,129,114,.22);stroke-width:.15}
+.salus .orbit-ring{position:absolute;inset:0;animation:spin 60s linear infinite}
+.salus .orbit-ring svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.salus .orbit-ring .lines line{stroke:var(--sage);stroke-width:.18;stroke-dasharray:.8 1.2;opacity:.55}
+.salus .orbit-ring .lines circle{fill:none;stroke:rgba(77,129,114,.22);stroke-width:.15}
 .salus .av{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%}
-.salus .av-in{width:100%;height:100%;border-radius:50%;padding:4px;background:#fff;box-shadow:var(--shadow);animation:spin 80s linear infinite reverse;transition:scale .3s var(--ease)}
+.salus .av-in{width:100%;height:100%;border-radius:50%;padding:4px;background:#fff;box-shadow:var(--shadow);animation:spin 60s linear infinite reverse;transition:scale .3s var(--ease)}
 .salus .av-in img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .salus .av:hover .av-in{scale:1.12}
 .salus .av .ok{position:absolute;right:2%;bottom:2%;width:28%;aspect-ratio:1;border-radius:50%;background:var(--sage);border:2.5px solid #fff;display:grid;place-items:center}
@@ -361,7 +361,13 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){
   .salus *,.salus,.salus *::before,.salus::before,.salus *::after,.salus::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   .salus .reveal{opacity:1;transform:none}
+  /* La órbita del inicio sigue girando: es muy lenta y no tiene destellos. */
+  .salus .orbit-ring,.salus .av-in{animation-duration:60s!important;animation-iteration-count:infinite!important}
 }
+/* Las opciones del menú desplegable se abren sobre fondo claro: texto oscuro para que se lean. */
+.salus .matcher select option,.salus .matcher select optgroup{color:var(--navy);background:#fff}
+.salus .res .pct{display:grid;justify-items:end;line-height:1.1}
+.salus .res .pct small{font-size:10.5px;font-weight:600;color:var(--muted)}
 
 .salus .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:96}
 .salus [hidden]{display:none!important}

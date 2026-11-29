@@ -122,14 +122,19 @@ function PatientDetail({
   onNotesChanged: () => void;
 }) {
   const [notes, setNotes] = useState<PatientNote[] | null>(null);
+  const [notesFailed, setNotesFailed] = useState(false);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = () =>
     getPatientNotes(professionalId, patient.patient_key)
-      .then(setNotes)
+      .then((n) => {
+        setNotesFailed(false);
+        setNotes(n);
+      })
       .catch((e) => {
         console.error(e);
+        setNotesFailed(true);
         setNotes([]);
       });
 
@@ -210,7 +215,9 @@ function PatientDetail({
             </span>
           </div>
         </div>
-        {notes == null ? (
+        {notesFailed ? (
+          <p className="mt-3 text-sm text-[#B4534A]">No pudimos cargar tus notas. Recargá la página.</p>
+        ) : notes == null ? (
           <p className="mt-3 text-sm text-muted-foreground">Cargando notas…</p>
         ) : notes.length > 0 ? (
           <ul className="mt-3 grid gap-2">
@@ -256,10 +263,9 @@ export function MyPatients({ professionalId }: { professionalId: string }) {
     if (!patients) return [];
     const q = normalize(query);
     return patients
-      .filter((p) => p.sessions > 0 || p.next_date)
       .filter((p) => !q || normalize(`${p.first_name} ${p.last_name}`).includes(q))
       .filter((p) =>
-        filter === "proximo" ? !!p.next_date : filter === "retomar" ? !p.next_date && daysSince(p.last_date) > 30 : true,
+        filter === "proximo" ? !!p.next_date : filter === "retomar" ? p.sessions > 0 && !p.next_date && daysSince(p.last_date) > 30 : true,
       );
   }, [patients, query, filter]);
 
@@ -273,17 +279,19 @@ export function MyPatients({ professionalId }: { professionalId: string }) {
   }
 
   const all = (patients ?? []).filter((p) => p.sessions > 0 || p.next_date);
-  const monthStart = isoToday().slice(0, 8) + "01";
+  const today = isoToday();
+  const monthStart = today.slice(0, 8) + "01";
   const withNext = all.filter((p) => p.next_date).length;
-  const newThisMonth = all.filter((p) => p.first_date && p.first_date >= monthStart).length;
+  // Primera sesión (hecha o del día) dentro de este mes, sin contar las que todavía no llegaron.
+  const newThisMonth = all.filter((p) => p.first_date && p.first_date >= monthStart && p.first_date <= today).length;
 
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-semibold text-brand-navy">Mis pacientes</h1>
         <p className="text-sm text-muted-foreground">
-          Todas las personas que reservaron con vos, armado con tu agenda. Solo vos ves esta lista y tus
-          notas: nadie del equipo SALUS puede leerlas.
+          Todas las personas que reservaron con vos, armado con tu agenda. Tus notas son privadas: solo
+          las ves vos y no aparecen en el panel del equipo SALUS.
         </p>
       </div>
 
@@ -339,7 +347,7 @@ export function MyPatients({ professionalId }: { professionalId: string }) {
           <p className="mt-4 text-sm text-muted-foreground">Cargando…</p>
         ) : shown.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">
-            {all.length === 0
+            {(patients ?? []).length === 0
               ? "Todavía no tenés pacientes. Cuando alguien reserve con vos, aparece acá."
               : "No hay pacientes con ese filtro."}
           </p>
@@ -363,9 +371,13 @@ export function MyPatients({ professionalId }: { professionalId: string }) {
                       <span className="min-w-0">
                         <b className="block truncate text-[15.5px] text-primary">{name}</b>
                         <span className="text-[13px] text-muted-foreground">
-                          {p.sessions === 0
-                            ? "Paciente nuevo"
-                            : `${p.sessions} ${p.sessions === 1 ? "sesión" : "sesiones"}`}
+                          {p.sessions > 0
+                            ? `${p.sessions} ${p.sessions === 1 ? "sesión" : "sesiones"}`
+                            : p.next_date
+                              ? "Paciente nuevo"
+                              : p.no_shows > 0
+                                ? `No asistió${p.no_shows > 1 ? ` (${p.no_shows} veces)` : ""}`
+                                : "Canceló su turno"}
                           {p.last_date && ` · última ${fmtDate(p.last_date)}`}
                           {p.last_modality && ` · ${p.last_modality}`}
                           {p.note_count > 0 && ` · ${p.note_count} ${p.note_count === 1 ? "nota" : "notas"}`}
@@ -376,7 +388,7 @@ export function MyPatients({ professionalId }: { professionalId: string }) {
                       <span className="rounded-full bg-[#EEF4F1] px-3 py-1 text-[12.5px] font-bold text-[#2f5f52]">
                         Próximo: {fmtDate(p.next_date)} {p.next_time?.slice(0, 5)}
                       </span>
-                    ) : daysSince(p.last_date) > 30 ? (
+                    ) : p.last_date && daysSince(p.last_date) > 30 ? (
                       <span className="rounded-full bg-[#F4E8D3] px-3 py-1 text-[12.5px] font-bold text-[#7a5518]">
                         Sin turno hace {daysSince(p.last_date)} días
                       </span>

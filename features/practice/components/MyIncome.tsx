@@ -79,13 +79,15 @@ export function MyIncome({ fee, firstName }: { fee: number | null; firstName: st
   const unmarked = past.reduce((s, r) => s + r.unmarked, 0);
   const fmt = (n: number) => (hasFee ? money(n * f) : `${n} ${n === 1 ? "sesión" : "sesiones"}`);
 
-  const trend =
-    prev && prevDone > 0
-      ? (() => {
-          const pct = Math.round(((curExpected - prevDone) / prevDone) * 100);
-          return { text: `${pct >= 0 ? "+" : ""}${pct}%`, good: pct >= 0 };
-        })()
-      : null;
+  // Comparación con el mes anterior completo: se usa lo hecho más lo ya reservado de este mes, y
+  // la tarjeta lo dice así ("con lo reservado").
+  const expectedPct = prev && prevDone > 0 ? Math.round(((curExpected - prevDone) / prevDone) * 100) : null;
+  const expectedNote =
+    cur.upcoming > 0
+      ? `con lo reservado llegás a ${fmt(curExpected)}${expectedPct != null && prev ? ` (${expectedPct >= 0 ? "+" : ""}${expectedPct}% vs. ${monthLong(prev.month)})` : ""}`
+      : prev
+        ? `${monthLong(prev.month)}: ${fmt(prevDone)}`
+        : undefined;
   const viewsTrend =
     prev && prev.profile_views > 0
       ? (() => {
@@ -111,7 +113,7 @@ export function MyIncome({ fee, firstName }: { fee: number | null; firstName: st
   const best = past.reduce((b, r) => (sessions(r) > sessions(b) ? r : b), past[0]);
   const message =
     curExpected > prevDone && prevDone > 0
-      ? `¡Vas muy bien, ${firstName}! Con lo que ya tenés reservado, ${monthLong(cur.month)} va a superar a ${monthLong(prev!.month)}.`
+      ? `¡Vas muy bien, ${firstName}! Si se hacen los turnos que ya tenés reservados, ${monthLong(cur.month)} supera a ${monthLong(prev!.month)}.`
       : curDone > 0 && best && best.month === cur.month
         ? `¡${cap(monthLong(cur.month))} es tu mejor mes en SALUS hasta ahora!`
         : curDone > 0
@@ -136,8 +138,7 @@ export function MyIncome({ fee, firstName }: { fee: number | null; firstName: st
         <Kpi
           title={`${cap(monthLong(cur.month))} hasta hoy`}
           value={fmt(curDone)}
-          trend={trend}
-          note={cur.upcoming ? `con lo reservado llegás a ${fmt(curExpected)}` : prev ? `vs. ${monthLong(prev.month)}` : undefined}
+          note={expectedNote}
         />
         <Kpi
           title="Ya reservado para los próximos meses"

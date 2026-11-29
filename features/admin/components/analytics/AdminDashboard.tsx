@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BarChart, Box, Insight, Kpi } from "@/features/admin/components/analytics/BarChart";
 import { isFeatured, monthLabel } from "@/features/admin/lib/professionalHealth";
+import { isoDateInArgentina, todayIso } from "@/features/appointments/lib/date";
 import {
   getMonthlyStats,
   getProfessionalStats,
@@ -24,10 +25,12 @@ const FILTER_NAMES: Record<string, string> = {
   coverage: "Cobertura",
   gender: "Género",
   quick: "Botón rápido",
+  q: "Búsqueda por texto",
 };
 const VALUE_NAMES: Record<string, string> = {
   virtual: "Virtual",
   presencial: "Presencial",
+  texto: "se usó",
   psicologo: "Psicología",
   psiquiatra: "Psiquiatría",
   os: "Obra social o reintegro",
@@ -47,11 +50,14 @@ export function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([getMonthlyStats(6), getProfessionalStats(), getSearchBreakdown(30)])
-      .then(([m, p, s]) => {
+    // "Qué buscan" va aparte: si falla, el resto del tablero se muestra igual.
+    getSearchBreakdown(30)
+      .then(setSearches)
+      .catch((e) => console.error("Tablero (búsquedas):", e));
+    Promise.all([getMonthlyStats(6), getProfessionalStats()])
+      .then(([m, p]) => {
         setMonths(m);
         setPros(p);
-        setSearches(s);
       })
       .catch((e) => {
         console.error("Tablero:", e);
@@ -62,19 +68,19 @@ export function AdminDashboard() {
   if (error) return <p className="text-sm text-red-600">{error}</p>;
   if (!months || !pros) return <p className="text-sm text-muted-foreground">Cargando tablero…</p>;
 
-  const now = new Date();
-  const dayOfMonth = now.getDate();
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  // Fechas en hora argentina (el navegador puede estar en otra zona).
+  const today = todayIso();
+  const dayOfMonth = Number(today.slice(8, 10));
+  const daysInMonth = new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0).getDate();
+  // Los primeros días del mes el ritmo no dice nada (1 reserva el día 1 = 30 en el mes).
+  const showProjection = dayOfMonth >= 5;
   const current = months[months.length - 1];
   const previous = months[months.length - 2];
   const beforePrevious = months[months.length - 3];
   const projection = Math.round((Number(current.bookings) / dayOfMonth) * daysInMonth);
   const prevChange = previous && beforePrevious ? pct(Number(previous.bookings), Number(beforePrevious.bookings)) : null;
   const active = pros.length;
-  const newThisMonth = pros.filter((p) => {
-    const d = new Date(p.created_at);
-    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-  }).length;
+  const newThisMonth = pros.filter((p) => isoDateInArgentina(new Date(p.created_at)).slice(0, 7) === today.slice(0, 7)).length;
   const featured = pros.filter(isFeatured).length;
   const prevMonthName = previous ? MONTHS_LONG[Number(previous.month.slice(5, 7)) - 1] : "";
   const currentMonthName = MONTHS_LONG[Number(current.month.slice(5, 7)) - 1];
@@ -87,8 +93,10 @@ export function AdminDashboard() {
     return {
       label: monthLabel(m.month),
       value: isCurrent ? 0 : Math.round(value * 10) / 10,
-      projection: isCurrent && activeAt ? Math.round((projection / activeAt) * 10) / 10 : undefined,
-      tip: activeAt
+      projection: isCurrent && activeAt && showProjection ? Math.round((projection / activeAt) * 10) / 10 : undefined,
+      tip: isCurrent && !showProjection
+        ? `${monthLabel(m.month)}: el promedio se ve desde el día 5`
+        : activeAt
         ? `${monthLabel(m.month)}: ${(isCurrent ? projection / activeAt : value).toLocaleString("es-AR", { maximumFractionDigits: 1 })} por profesional${isCurrent ? " (proyección)" : ""}`
         : `${monthLabel(m.month)}: sin profesionales activas`,
     };
@@ -136,7 +144,7 @@ export function AdminDashboard() {
         <Kpi
           title={`${currentMonthName.charAt(0).toUpperCase() + currentMonthName.slice(1)} (al ${dayOfMonth})`}
           value={Number(current.bookings).toLocaleString("es-AR")}
-          note={`ritmo: ~${projection.toLocaleString("es-AR")} en el mes`}
+          note={showProjection ? `ritmo: ~${projection.toLocaleString("es-AR")} en el mes` : "el ritmo del mes se ve desde el día 5"}
         />
         <Kpi
           title="Profesionales activas"
@@ -165,15 +173,18 @@ export function AdminDashboard() {
               return {
                 label: monthLabel(m.month),
                 value: Number(m.bookings),
-                projection: isCurrent ? projection : undefined,
+                projection: isCurrent && showProjection ? projection : undefined,
                 tip: isCurrent
-                  ? `${monthLabel(m.month)}: ${Number(m.bookings)} hasta hoy · proyección ~${projection}`
+                  ? `${monthLabel(m.month)}: ${Number(m.bookings)} hasta hoy${showProjection ? ` · proyección ~${projection}` : ""}`
                   : `${monthLabel(m.month)}: ${Number(m.bookings)} reservas`,
               };
             })}
           />
         </Box>
-        <Box title="Reservas por profesional activa" caption="Cuántas reservas le tocan, en promedio, a cada una.">
+        <Box
+          title="Reservas por profesional activa"
+          caption="Cuántas reservas le tocan, en promedio, a cada una (contando las profesionales activas hoy)."
+        >
           <BarChart
             label="Reservas por profesional"
             data={perPro}
@@ -218,9 +229,12 @@ export function AdminDashboard() {
                 </div>
                 <div className="rounded-2xl bg-[#F3EFE7] p-3">
                   <b className="block text-2xl text-primary">
-                    {views30 ? `${Math.round((bookings30 / views30) * 100)}%` : "—"}
+                    {/* Con pocas visitas medidas el porcentaje engaña (puede pasar el 100%). */}
+                    {views30 >= 30 ? `${Math.min(100, Math.round((bookings30 / views30) * 100))}%` : "—"}
                   </b>
-                  <small className="text-muted-foreground">de perfiles abiertos terminan en reserva</small>
+                  <small className="text-muted-foreground">
+                    {views30 >= 30 ? "de perfiles abiertos terminan en reserva" : "reservas por perfil abierto: se calcula con más visitas"}
+                  </small>
                 </div>
               </div>
               {topSearches.length > 0 && (

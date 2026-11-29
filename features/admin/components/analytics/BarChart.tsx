@@ -55,9 +55,10 @@ export function BarChart({
   };
   // Si todos los valores son enteros (por ejemplo, cantidad de reservas), el eje también.
   const integers = data.every((d) => Number.isInteger(d.value) && Number.isInteger(d.projection ?? 0));
-  const ticks = [0, 0.5, 1].map((t) =>
-    t === 0 ? 0 : integers ? Math.round(top * t) : Math.round(top * t * 10) / 10,
-  );
+  // Sin repetidos: con valores enteros chicos (máximo 1) la mitad y el tope redondean igual.
+  const ticks = [
+    ...new Set([0, 0.5, 1].map((t) => (t === 0 ? 0 : integers ? Math.round(top * t) : Math.round(top * t * 10) / 10))),
+  ];
   const active = hover != null ? data[hover] : null;
 
   return (

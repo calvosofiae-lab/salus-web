@@ -28,13 +28,18 @@ test("la profesional ve sus pacientes y anota algo que después borra", async ({
 
   const first = page.getByRole("button", { name: "Ver y anotar" }).first();
   await first.click();
-  await page.getByPlaceholder(/Por ejemplo: prefiere turnos/).fill(note);
+  const box = page.getByPlaceholder(/Por ejemplo: prefiere turnos/);
+  await box.fill(note);
   await page.getByRole("button", { name: "Guardar nota" }).click();
-  await expect(page.getByText(note)).toBeVisible();
+  // El texto escrito también está dentro de la caja: se espera a que se vacíe (nota guardada)
+  // y se busca la nota ya en la lista, como párrafo.
+  await expect(box).toHaveValue("");
+  const saved = page.locator("li p", { hasText: note });
+  await expect(saved).toBeVisible();
 
   page.once("dialog", (d) => d.accept());
-  await page.locator("li", { hasText: note }).getByRole("button", { name: "Borrar" }).click();
-  await expect(page.getByText(note)).toHaveCount(0);
+  await saved.locator("xpath=ancestor::li[1]").getByRole("button", { name: "Borrar" }).click();
+  await expect(saved).toHaveCount(0);
 });
 
 test("la profesional ve sus ingresos mes a mes", async ({ page }) => {

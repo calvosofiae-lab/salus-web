@@ -134,6 +134,8 @@ export interface Database {
           professional_id: string;
           patient_key: string;
           body: string;
+          /** Quien la escribió (la pone la base). */
+          author_id: string;
           created_at: string;
           updated_at: string;
         };

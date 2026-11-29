@@ -29,6 +29,7 @@ const ITEMS: { key: Key; title: string; body: string }[] = [
 export function ProFeaturesSettings() {
   const [state, setState] = useState<Record<Key, boolean> | null>(null);
   const [busy, setBusy] = useState<Key | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     getSearchSettings()
@@ -38,7 +39,10 @@ export function ProFeaturesSettings() {
           pro_income_enabled: !!s?.pro_income_enabled,
         }),
       )
-      .catch((e) => console.error(e));
+      .catch((e) => {
+        console.error(e);
+        setLoadFailed(true);
+      });
   }, []);
 
   async function toggle(key: Key) {
@@ -65,6 +69,9 @@ export function ProFeaturesSettings() {
         Propuesta: herramientas para que cada profesional vea cómo le va en SALUS. Están apagadas hasta que
         ustedes las prendan, y se pueden apagar cuando quieran.
       </p>
+      {loadFailed && (
+        <p className="mt-2 text-sm text-[#B4534A]">No pudimos cargar cómo están. Recargá la página.</p>
+      )}
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         {ITEMS.map((it) => {
           const on = !!state?.[it.key];

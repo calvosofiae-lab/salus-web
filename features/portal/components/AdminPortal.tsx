@@ -41,7 +41,8 @@ const toLocalInput = (iso: string) => {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 };
-const emptyDraft = (): Draft => ({ kind: "novedad", title: "", body: "", pinned: false, date: toLocalInput(new Date().toISOString()) });
+// La fecha se completa en el navegador (al prerenderizar no hay "ahora" estable).
+const emptyDraft = (): Draft => ({ kind: "novedad", title: "", body: "", pinned: false, date: "" });
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
 
@@ -115,6 +116,7 @@ export function AdminPortal() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<"" | FeedbackStatus>("");
+  const [now, setNow] = useState<number | null>(null);
 
   async function load() {
     try {
@@ -129,7 +131,13 @@ export function AdminPortal() {
 
   useEffect(() => {
     load();
+    setNow(Date.now());
   }, []);
+
+  // Fecha de publicación por defecto: ahora (se completa en el navegador).
+  useEffect(() => {
+    if (!draft.date) setDraft((d) => ({ ...d, date: toLocalInput(new Date().toISOString()) }));
+  }, [draft.date]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -142,7 +150,7 @@ export function AdminPortal() {
         title: draft.title.trim(),
         body: draft.body.trim(),
         pinned: draft.pinned,
-        published_at: new Date(draft.date).toISOString(),
+        published_at: draft.date ? new Date(draft.date).toISOString() : new Date().toISOString(),
       });
       setDraft(emptyDraft());
       await load();
@@ -168,7 +176,6 @@ export function AdminPortal() {
 
   const pending = feedback.filter((f) => f.status === "nuevo").length;
   const shownFeedback = feedback.filter((f) => !filter || f.status === filter);
-  const now = Date.now();
 
   if (error) return <p className="text-sm text-red-600">{error}</p>;
 
@@ -271,7 +278,7 @@ export function AdminPortal() {
                     <span className="font-bold text-primary">{KIND_LABEL[p.kind]}</span>
                     {p.pinned && <span className="rounded-full bg-[#E2B05C] px-2 py-0.5 text-[10.5px] font-extrabold uppercase text-[#1B2F48]">Importante</span>}
                     <span>· {fmtDate(p.published_at)}</span>
-                    {new Date(p.published_at).getTime() > now && (
+                    {now !== null && new Date(p.published_at).getTime() > now && (
                       <span className="rounded-full bg-[#E9EEF4] px-2 py-0.5 font-bold text-[#1B2F48]">Programada</span>
                     )}
                   </div>

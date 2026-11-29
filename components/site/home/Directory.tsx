@@ -339,7 +339,7 @@ function NetworkAgenda({
         </div>
         {!needsPlace && (
           <span className="count">
-            <b>{total}</b> turnos libres en los próximos {days.length} días
+            <b>{total}</b> {total === 1 ? "turno libre" : "turnos libres"} en los próximos {days.length} días
           </span>
         )}
       </div>
@@ -404,7 +404,7 @@ function NetworkAgenda({
                 >
                   <small>{i === 0 ? "Hoy" : dow}</small>
                   <b>{n}</b>
-                  <i>{counts[i]} libres</i>
+                  <i>{counts[i]} {counts[i] === 1 ? "libre" : "libres"}</i>
                 </button>
               );
             })}

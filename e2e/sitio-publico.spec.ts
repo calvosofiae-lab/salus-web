@@ -132,7 +132,8 @@ test.describe("Ficha", () => {
     // Mail distinto en cada corrida: la base frena más de 3 reservas por mail en 24 horas.
     await form.getByLabel("Email").fill(`e2e.${Date.now()}@salus.test`);
     await form.getByLabel("Código de área, sin el 0").fill("341");
-    await form.getByLabel("Número").fill("4123456");
+    // Número distinto en cada corrida: la base también frena más de 3 reservas por WhatsApp.
+    await form.getByLabel("Número").fill(`4${String(Date.now()).slice(-6)}`);
 
     const confirm = form.getByRole("button", { name: "Confirmar reserva" });
     await expect(confirm).toBeDisabled();

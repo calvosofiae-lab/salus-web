@@ -412,7 +412,7 @@ export function BookingFlow({
                   >
                     <small>{dow}</small>
                     <b>{n}</b>
-                    <i>{counts[i] ? `${counts[i]} libres` : "—"}</i>
+                    <i>{counts[i] ? `${counts[i]} ${counts[i] === 1 ? "libre" : "libres"}` : "—"}</i>
                   </button>
                 );
               })}

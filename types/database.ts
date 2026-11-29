@@ -10,6 +10,14 @@
 export type UserRole = "admin" | "professional";
 export type AppointmentStatus = "reservado" | "realizado" | "cancelado" | "no_asistio";
 // Modalidad de una franja de la agenda (20261129000000) y la que eligió el paciente al reservar.
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
 export type SlotModality = "virtual" | "presencial" | "ambas";
 export type AppointmentModality = "virtual" | "presencial";
 export type EmailRecipientType = "patient" | "professional";
@@ -30,6 +38,12 @@ export type ReviewCommentStatus = "pending" | "published" | "hidden";
 export interface Database {
   public: {
     Tables: {
+      search_settings: {
+        Row: { id: number; featured_level: number; newcomer_level: number; updated_at: string };
+        Insert: { id?: number; featured_level?: number; newcomer_level?: number; updated_at?: string };
+        Update: { id?: number; featured_level?: number; newcomer_level?: number; updated_at?: string };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
@@ -77,6 +91,7 @@ export interface Database {
           is_active: boolean;
           is_premium: boolean;
           is_featured_of_month: boolean;
+          boost_until: string | null;
           average_rating: number | null;
           review_count: number;
           gender_trained: boolean | null;
@@ -111,6 +126,7 @@ export interface Database {
           is_active?: boolean;
           is_premium?: boolean;
           is_featured_of_month?: boolean;
+          boost_until?: string | null;
           average_rating?: number | null;
           gender_trained?: boolean | null;
           consultation_fee?: number | null;
@@ -142,6 +158,7 @@ export interface Database {
           is_active?: boolean;
           is_premium?: boolean;
           is_featured_of_month?: boolean;
+          boost_until?: string | null;
           average_rating?: number | null;
           gender_trained?: boolean | null;
           consultation_fee?: number | null;
@@ -414,6 +431,54 @@ export interface Database {
       get_available_slots_detail: {
         Args: { p_professional_id: string; p_date: string };
         Returns: { start_time: string; modality: SlotModality }[];
+      };
+      log_site_event: {
+        Args: { p_kind: string; p_professional_id?: string | null; p_filters?: Json | null };
+        Returns: undefined;
+      };
+      get_admin_monthly_stats: {
+        Args: { p_months?: number };
+        Returns: {
+          month: string;
+          bookings: number;
+          active_professionals: number;
+          home_views: number;
+          profile_views: number;
+          searches: number;
+        }[];
+      };
+      get_admin_professional_stats: {
+        Args: Record<string, never>;
+        Returns: {
+          professional_id: string;
+          full_name: string;
+          photo_url: string | null;
+          gender: string | null;
+          profession: string;
+          province: string | null;
+          modality: string[];
+          whatsapp: string | null;
+          whatsapp_country: string;
+          is_premium: boolean;
+          is_featured_of_month: boolean;
+          boost_until: string | null;
+          created_at: string;
+          review_count: number;
+          has_photo: boolean;
+          has_description: boolean;
+          has_fee: boolean;
+          orientation_count: number;
+          reason_count: number;
+          weekly_hours: number;
+          bookings_total: number;
+          bookings_30d: number;
+          free_slots_7d: number;
+          profile_views_30d: number;
+        }[];
+      };
+      get_admin_search_breakdown: {
+        Args: { p_days?: number };
+        Returns: { filter_key: string; filter_value: string; uses: number }[];
       };
       get_upcoming_slots: {
         Args: { p_professional_ids: string[]; p_from: string; p_days?: number };

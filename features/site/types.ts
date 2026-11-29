@@ -20,6 +20,8 @@ export interface SitePro {
   reviewCount: number;
   isPremium: boolean;
   isFeaturedOfMonth: boolean;
+  /** Se sumó en los últimos 30 días o el equipo la impulsó: lleva la etiqueta "Nueva en Salus". */
+  isNew: boolean;
   photo: string;
   bio: string;
 }

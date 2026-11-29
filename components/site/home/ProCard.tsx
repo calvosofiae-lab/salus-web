@@ -104,6 +104,9 @@ export function ProCard({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
         </div>
         <div>
           {dest && <span className="badge-dest">{dest}</span>}
+          {pro.isNew && !dest && (
+            <span className="badge-new">{pro.gender === "hombre" ? "Nuevo" : "Nueva"} en Salus</span>
+          )}
           <h3>{pro.name}</h3>
           <div className="mat">
             {proTitle(pro)}

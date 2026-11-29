@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/site/SiteChrome";
 import { About, Faq, HowItWorks, JoinCta } from "@/components/site/HomeSections";
 import { Approaches } from "@/components/site/home/Approaches";
@@ -10,6 +10,7 @@ import { Motives } from "@/components/site/home/Motives";
 import { Vitrina } from "@/components/site/home/Vitrina";
 import { EMPTY_FILTERS, matchesFilters, type SiteFilters } from "@/features/site/lib/filters";
 import type { HomeData } from "@/features/site/types";
+import { trackHomeView, trackSearch } from "@/features/site/lib/track";
 
 export function HomeClient({ data }: { data: HomeData }) {
   const { pros, slots, days } = data;
@@ -23,6 +24,19 @@ export function HomeClient({ data }: { data: HomeData }) {
   );
 
   const list = useMemo(() => pros.filter((p) => matchesFilters(p, filters)), [pros, filters]);
+
+  useEffect(() => {
+    trackHomeView();
+  }, []);
+
+  // Búsqueda: se registra cuando la persona deja de tocar filtros por un momento.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const { q, ...rest } = filters;
+      trackSearch({ ...rest, q: q.trim() ? "texto" : "" });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [filters]);
 
   const goToList = () =>
     document.getElementById("profesionales")?.scrollIntoView({ behavior: "smooth" });

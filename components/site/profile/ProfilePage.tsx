@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { trackProfileView } from "@/features/site/lib/track";
 import { Icon } from "@/components/site/icons";
 import { Stars } from "@/components/site/home/ProCard";
 import { BookingFlow } from "@/components/site/profile/BookingFlow";
@@ -43,6 +45,10 @@ export function ProfilePage({
   preset: { date?: string; time?: string; mode?: "virtual" | "presencial" };
 }) {
   const dest = featuredLabel(pro);
+
+  useEffect(() => {
+    trackProfileView(pro.id);
+  }, [pro.id]);
   const place = placeOf(pro);
   const modality =
     attendsInPerson(pro) && attendsOnline(pro)

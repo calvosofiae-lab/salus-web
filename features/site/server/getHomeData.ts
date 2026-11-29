@@ -31,6 +31,9 @@ export function toSitePro(p: Professional): SitePro {
     reviewCount: p.review_count ?? 0,
     isPremium: p.is_premium,
     isFeaturedOfMonth: p.is_featured_of_month,
+    isNew:
+      (!!p.boost_until && new Date(p.boost_until).getTime() > Date.now()) ||
+      Date.now() - new Date(p.created_at).getTime() < 30 * 24 * 60 * 60 * 1000,
     photo: p.photo_url || getDefaultAvatar(p.gender),
     bio: p.description ?? "",
   };

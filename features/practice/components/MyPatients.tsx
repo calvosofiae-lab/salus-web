@@ -363,7 +363,8 @@ export function MyPatients({ professionalId }: { professionalId: string }) {
                       type="button"
                       onClick={() => setOpen(isOpen ? null : p.patient_key)}
                       aria-expanded={isOpen}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      // En celular el nombre ocupa su propio renglón y los botones van abajo.
+                      className="flex min-w-0 basis-full items-center gap-3 text-left sm:basis-0 sm:flex-1"
                     >
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#EEF4F1] text-[14px] font-bold text-[#2f5f52]">
                         {(p.first_name[0] ?? "") + (p.last_name[0] ?? "")}

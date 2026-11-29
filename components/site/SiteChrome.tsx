@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/site/icons";
 
 const SECTIONS = [
   { hash: "#profesionales", label: "Profesionales" },
@@ -37,16 +36,18 @@ export function UrgentBar() {
 export function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link href="/" className="brand" aria-label="SALUS, inicio">
-      {footer ? (
-        <svg
-          style={{ width: 44, height: 44, background: "#FAF7F2", borderRadius: "50%", padding: 4 }}
-          aria-hidden="true"
-        >
-          <use href="#mark" />
-        </svg>
-      ) : (
-        <Icon name="mark" />
-      )}
+      {/* Logo real de SALUS (public/logo-mark.png, sacado de favicon.png con fondo transparente). */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo-mark.png"
+        alt=""
+        className="brand-mark"
+        style={
+          footer
+            ? { width: 44, height: 44, background: "#FAF7F2", borderRadius: "50%", padding: 4 }
+            : undefined
+        }
+      />
       <span className="brand-word">
         <b>SALUS</b>
         <small>RED DE PROFESIONALES</small>

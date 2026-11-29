@@ -94,32 +94,9 @@ function Orbit({ pros }: { pros: SitePro[] }) {
         })}
       </div>
       <div className="core">
-        <svg viewBox="-150 -150 300 300" aria-label="Logo SALUS" role="img">
-          <g fill="none" stroke="#6FA595" strokeWidth="7" strokeLinecap="round">
-            {[0, 90, 180, 270].map((r, k) => (
-              <path
-                key={r}
-                className={`draw${k ? ` d${k + 1}` : ""}`}
-                pathLength={1}
-                d="M18,-100 Q46,-100 46,-72 L46,-64 Q46,-46 64,-46 L72,-46 Q100,-46 100,-18"
-                transform={r ? `rotate(${r})` : undefined}
-              />
-            ))}
-          </g>
-          <path
-            className="draw s"
-            pathLength={1}
-            d="M12,-94 C-44,-110 -72,-62 -42,-32 C-16,-6 46,4 43,46 C40,82 14,96 -4,98"
-            fill="none"
-            stroke="#1B2F48"
-            strokeWidth="13"
-            strokeLinecap="round"
-          />
-          <circle className="dot p1" cx="4" cy="-128" r="11" fill="#1B2F48" />
-          <circle className="dot p2" cx="130" cy="2" r="11" fill="#1B2F48" />
-          <circle className="dot p3" cx="0" cy="130" r="11" fill="#E2B05C" />
-          <circle className="dot p4" cx="-130" cy="0" r="11" fill="#8FA57F" />
-        </svg>
+        {/* Logo real de SALUS (la maqueta lo redibujaba en vectores). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-mark.png" alt="Logo SALUS" className="core-logo" />
       </div>
       <div className="float f1">
         <span className="ic ic-sage">

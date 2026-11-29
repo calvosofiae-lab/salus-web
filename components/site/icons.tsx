@@ -1,7 +1,7 @@
 // Sprite de íconos y logo de la web pública (de SALUS-maqueta-mejoras.html). Se dibuja una vez
 // por página y cada ícono se usa con <Icon name="i-..." />.
 export type IconName =
-  | "mark" | "i-check" | "i-star" | "i-arrow" | "i-search" | "i-shield" | "i-video" | "i-chat"
+  | "i-check" | "i-star" | "i-arrow" | "i-search" | "i-shield" | "i-video" | "i-chat"
   | "i-heart" | "i-cal" | "i-receipt" | "i-user" | "i-users" | "i-spark" | "i-leaf" | "i-chart"
   | "i-link" | "i-pin" | "i-wa";
 
@@ -17,19 +17,6 @@ export function IconSprite() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
       <defs>
-        <symbol id="mark" viewBox="-150 -150 300 300">
-          <g fill="none" stroke="#6FA595" strokeWidth="7" strokeLinecap="round">
-            <path d="M18,-100 Q46,-100 46,-72 L46,-64 Q46,-46 64,-46 L72,-46 Q100,-46 100,-18"/>
-            <path d="M18,-100 Q46,-100 46,-72 L46,-64 Q46,-46 64,-46 L72,-46 Q100,-46 100,-18" transform="rotate(90)"/>
-            <path d="M18,-100 Q46,-100 46,-72 L46,-64 Q46,-46 64,-46 L72,-46 Q100,-46 100,-18" transform="rotate(180)"/>
-            <path d="M18,-100 Q46,-100 46,-72 L46,-64 Q46,-46 64,-46 L72,-46 Q100,-46 100,-18" transform="rotate(270)"/>
-          </g>
-          <path d="M12,-94 C-44,-110 -72,-62 -42,-32 C-16,-6 46,4 43,46 C40,82 14,96 -4,98" fill="none" stroke="#1B2F48" strokeWidth="13" strokeLinecap="round"/>
-          <circle cx="4" cy="-128" r="11" fill="#1B2F48"/>
-          <circle cx="130" cy="2" r="11" fill="#1B2F48"/>
-          <circle cx="0" cy="130" r="11" fill="#E2B05C"/>
-          <circle cx="-130" cy="0" r="11" fill="#8FA57F"/>
-        </symbol>
         <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></symbol>
         <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z"/></symbol>
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></symbol>

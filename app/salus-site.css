@@ -507,3 +507,7 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .ag-place select{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;font-size:15px;font-weight:600;color:var(--navy);text-transform:none;letter-spacing:0;min-width:220px}
 .salus #profesionales .days{grid-template-columns:repeat(7,minmax(64px,1fr))}
 .salus .brand-word small{white-space:nowrap}
+/* Logo real (imagen) en lugar del dibujado por la maqueta. */
+.salus .brand .brand-mark{width:44px;height:44px;object-fit:contain;flex:none}
+@media (max-width:560px){.salus .brand .brand-mark{width:38px;height:38px}}
+.salus .core .core-logo{width:74%;height:74%;object-fit:contain;animation:fadeIn 1.2s .2s both}

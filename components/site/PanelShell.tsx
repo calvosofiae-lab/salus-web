@@ -26,9 +26,8 @@ export function PanelShell({
       <header className="border-b border-border bg-white pt-2.5">
         <div className={cn("mx-auto flex min-h-[54px] items-center justify-between gap-3 px-5", width)}>
           <Link href="/" className="flex items-center gap-3" aria-label="SALUS, ir a la web">
-            <svg className="size-9" aria-hidden="true">
-              <use href="#mark" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="" className="size-9" />
             <span className="grid leading-none">
               <b className="text-[17px] font-medium tracking-[.42em] text-primary">SALUS</b>
               <small className="mt-1 text-[8px] font-semibold tracking-[.32em] text-muted-foreground">

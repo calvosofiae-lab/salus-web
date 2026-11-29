@@ -24,6 +24,7 @@ import type { SitePro, SiteSlot } from "@/features/site/types";
 export function ProfilePage({
   pro,
   slots,
+  slotsFailed = false,
   days,
   durationMinutes,
   links,
@@ -31,9 +32,14 @@ export function ProfilePage({
 }: {
   pro: SitePro;
   slots: SiteSlot[];
+  slotsFailed?: boolean;
   days: string[];
   durationMinutes: number;
-  links: { whatsapp: string | null; instagram: string | null; linkedin: string | null };
+  links: {
+    whatsapp: string | null;
+    instagram: string | null;
+    linkedin: string | null;
+  };
   preset: { date?: string; time?: string; mode?: "virtual" | "presencial" };
 }) {
   const dest = featuredLabel(pro);
@@ -65,9 +71,19 @@ export function ProfilePage({
             <h1 className="sheet-name">{pro.name}</h1>
             <div
               className="mat"
-              style={{ color: "var(--muted)", fontSize: 14, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}
+              style={{
+                color: "var(--muted)",
+                fontSize: 14,
+                display: "flex",
+                gap: 8,
+                alignItems: "center",
+                flexWrap: "wrap",
+              }}
             >
-              <span className="tag" style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+              <span
+                className="tag"
+                style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
+              >
                 <Icon name="i-shield" style={{ width: 13, height: 13 }} />
                 Matrícula verificada
               </span>
@@ -82,7 +98,9 @@ export function ProfilePage({
                   {orientationLabel(o)}
                 </span>
               ))}
-              {hasCoverage(pro) && <span className="tag gold">Obra social o reintegro</span>}
+              {hasCoverage(pro) && (
+                <span className="tag gold">Obra social o reintegro</span>
+              )}
             </div>
           </div>
         </div>
@@ -90,6 +108,7 @@ export function ProfilePage({
           <BookingFlow
             pro={pro}
             initialSlots={slots}
+            slotsFailed={slotsFailed}
             days={days}
             durationMinutes={durationMinutes}
             whatsappHref={links.whatsapp}
@@ -139,24 +158,41 @@ export function ProfilePage({
           {(links.whatsapp || links.instagram || links.linkedin) && (
             <div className="sheet-actions">
               {links.whatsapp && (
-                <a className="btn btn-ghost" href={links.whatsapp} target="_blank" rel="noreferrer">
+                <a
+                  className="btn btn-ghost"
+                  href={links.whatsapp}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   <Icon name="i-wa" style={{ color: "#25D366" }} />
                   Escribir por WhatsApp
                 </a>
               )}
               {links.instagram && (
-                <a className="btn btn-ghost btn-sm" href={links.instagram} target="_blank" rel="noreferrer">
+                <a
+                  className="btn btn-ghost btn-sm"
+                  href={links.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   Instagram
                 </a>
               )}
               {links.linkedin && (
-                <a className="btn btn-ghost btn-sm" href={links.linkedin} target="_blank" rel="noreferrer">
+                <a
+                  className="btn btn-ghost btn-sm"
+                  href={links.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   LinkedIn
                 </a>
               )}
             </div>
           )}
-          <p className="disc">Atención independiente bajo matrícula profesional habilitante.</p>
+          <p className="disc">
+            Atención independiente bajo matrícula profesional habilitante.
+          </p>
         </div>
       </article>
     </div>

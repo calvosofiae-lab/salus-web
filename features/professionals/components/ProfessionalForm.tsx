@@ -563,7 +563,7 @@ export function ProfessionalForm({
                   })}
                 >
                   {PHONE_COUNTRY_OPTIONS.map((c) => (
-                    <option key={c.code} value={c.code}>
+                    <option key={c.code} value={c.code} suppressHydrationWarning>
                       {c.label}
                     </option>
                   ))}

@@ -69,7 +69,7 @@ export function Vitrina({ pros, slots }: { pros: SitePro[]; slots: Record<string
                 role="link"
                 aria-label={`Ver perfil de ${p.name}`}
                 onClick={() => router.push(href)}
-                onKeyDown={(e) => e.key === "Enter" && router.push(href)}
+                onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && router.push(href)}
               >
                 <div className="ph">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

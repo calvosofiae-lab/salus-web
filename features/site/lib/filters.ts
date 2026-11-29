@@ -35,7 +35,9 @@ export const EMPTY_FILTERS: SiteFilters = {
 export function matchesFilters(p: SitePro, f: SiteFilters): boolean {
   const q = normalizeText(f.q.trim());
   if (q) {
-    const haystack = normalizeText(
+    // Cada palabra buscada tiene que ser el comienzo de alguna palabra del perfil: "ana" encuentra
+    // a "Ana Pérez" pero no a "semana" en la presentación; "psicoan" encuentra "Psicoanálisis".
+    const words = normalizeText(
       [
         p.name,
         p.orientations.map(orientationLabel).join(" "),
@@ -44,8 +46,9 @@ export function matchesFilters(p: SitePro, f: SiteFilters): boolean {
         p.province ?? "",
         p.bio,
       ].join(" "),
-    );
-    if (!haystack.includes(q)) return false;
+    ).split(/[^a-z0-9]+/);
+    const terms = q.split(/[^a-z0-9]+/).filter(Boolean);
+    if (!terms.every((t) => words.some((w) => w.startsWith(t)))) return false;
   }
   if (f.reason && !p.reasons.includes(f.reason)) return false;
   if (f.profession && p.profession !== f.profession) return false;

@@ -1,9 +1,21 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Los tests reservan turnos y entran a los paneles: solo pueden correr contra una base local
-// (la de prueba, con datos inventados). Si .env.local apunta a otra base, se saltean.
+// Sitios que usan la base de pruebas en la nube (datos inventados, sin mails).
+const TEST_SITES = ["salus-web-testing.vercel.app"];
+
+// Los tests reservan turnos y entran a los paneles: solo pueden correr contra una base de
+// prueba con datos inventados. Corren si PLAYWRIGHT_BASE_URL es el sitio de testing, o si se
+// prueba en localhost y .env.local apunta a una base local. En cualquier otro caso se saltean.
 export function usesLocalDatabase(): boolean {
+  const base = process.env.PLAYWRIGHT_BASE_URL;
+  if (base) {
+    try {
+      return TEST_SITES.includes(new URL(base).hostname);
+    } catch {
+      return false;
+    }
+  }
   try {
     const env = readFileSync(join(process.cwd(), ".env.local"), "utf8");
     const url = /^NEXT_PUBLIC_SUPABASE_URL=(.*)$/m.exec(env)?.[1]?.trim() ?? "";

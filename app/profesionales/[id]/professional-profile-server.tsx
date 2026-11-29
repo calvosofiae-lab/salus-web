@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProfilePage } from "@/components/site/profile/ProfilePage";
-import { addDaysIso, isoDateInArgentina } from "@/features/appointments/lib/date";
+import {
+  addDaysIso,
+  isoDateInArgentina,
+} from "@/features/appointments/lib/date";
 import { toSitePro } from "@/features/site/server/getHomeData";
 import type { SiteSlot } from "@/features/site/types";
 import { buildWhatsappLink } from "@/lib/whatsapp";
@@ -35,17 +38,24 @@ export async function ProfessionalProfileServer({
   if (!professional) notFound();
 
   const today = isoDateInArgentina(new Date());
-  const days = Array.from({ length: BOOKING_DAYS }, (_, i) => addDaysIso(today, i));
-  const { data: free } = await supabase.rpc("get_upcoming_slots", {
-    p_professional_ids: [id],
-    p_from: today,
-    p_days: BOOKING_DAYS,
-  });
+  const days = Array.from({ length: BOOKING_DAYS }, (_, i) =>
+    addDaysIso(today, i),
+  );
+  const { data: free, error: slotsError } = await supabase.rpc(
+    "get_upcoming_slots",
+    {
+      p_professional_ids: [id],
+      p_from: today,
+      p_days: BOOKING_DAYS,
+    },
+  );
   const slots: SiteSlot[] = (free ?? []).map((s) => ({
     date: s.slot_date,
     time: s.start_time.slice(0, 5),
     modality: s.modality,
   }));
+  if (slotsError)
+    console.error("Ficha: no se pudieron traer los horarios", slotsError);
 
   const whatsappHref = professional.whatsapp
     ? buildWhatsappLink(
@@ -63,12 +73,17 @@ export async function ProfessionalProfileServer({
     <ProfilePage
       pro={toSitePro(professional)}
       slots={slots}
+      slotsFailed={!!slotsError}
       days={days}
       durationMinutes={professional.slot_duration_minutes ?? 60}
       links={{
         whatsapp: whatsappHref,
-        instagram: professional.instagram_url ? buildInstagramLink(professional.instagram_url) : null,
-        linkedin: professional.linkedin_url ? buildLinkedinLink(professional.linkedin_url) : null,
+        instagram: professional.instagram_url
+          ? buildInstagramLink(professional.instagram_url)
+          : null,
+        linkedin: professional.linkedin_url
+          ? buildLinkedinLink(professional.linkedin_url)
+          : null,
       }}
       preset={{
         date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined,

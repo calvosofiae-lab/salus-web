@@ -92,7 +92,7 @@ export function ProCard({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
       role="link"
       aria-label={`Ver perfil de ${pro.name}`}
       onClick={() => router.push(href)}
-      onKeyDown={(e) => e.key === "Enter" && router.push(href)}
+      onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && router.push(href)}
     >
       <div className="card-top">
         <div className="card-photo">

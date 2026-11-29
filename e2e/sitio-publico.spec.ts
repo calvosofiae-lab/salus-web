@@ -138,6 +138,22 @@ test.describe("Ficha", () => {
     await expect(page.locator(".bk h5")).toHaveText("Tus datos");
   });
 
+  test("un horario virtual o presencial pide elegir la modalidad antes de los datos", async ({
+    page,
+  }) => {
+    // Sofía Demo atiende de las dos formas y sus franjas son "ambas" (seed).
+    await page.goto("/");
+    const card = page.locator("#profesionales article", { hasText: "Sofía Demo" });
+    const chip = card.locator(".nslots .ns").first();
+    const label = (await chip.textContent())?.split("·")[1]?.trim() ?? "";
+    await chip.click();
+    await expect(page.locator(".bk h5")).toHaveText("¿Cómo querés la sesión?");
+    await page.locator(".bk-opt.v").click();
+    await expect(page.locator(".bk h5")).toHaveText("Tus datos");
+    await expect(page.locator(".bk-sum")).toContainText("Virtual");
+    await expect(page.locator(".bk-sum")).toContainText(label);
+  });
+
   test("el WhatsApp del paciente se valida por país", async ({ page }) => {
     await page.goto(`/profesionales/${SEED.martin.id}`);
     await page.locator(".bk-slots button").first().click();

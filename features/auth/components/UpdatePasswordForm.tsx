@@ -8,7 +8,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
+
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,7 +59,7 @@ export function UpdatePasswordForm({
             <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10">
               <AlertCircle className="size-5 text-destructive" aria-hidden="true" />
             </div>
-            <CardTitle className="text-2xl text-brand-navy">Link inválido o expirado</CardTitle>
+            <h1 className="text-2xl font-semibold leading-none tracking-tight text-brand-navy">Link inválido o expirado</h1>
             <CardDescription>
               Este link de recupero ya no es válido. Puede haber expirado o haber sido usado.
             </CardDescription>
@@ -84,7 +84,7 @@ export function UpdatePasswordForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl text-brand-navy">Restablecer contraseña</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight text-brand-navy">Restablecer contraseña</h1>
           <CardDescription>Ingresá tu nueva contraseña</CardDescription>
         </CardHeader>
         <CardContent>

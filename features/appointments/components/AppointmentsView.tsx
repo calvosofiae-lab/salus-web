@@ -13,9 +13,12 @@ type View = "calendario" | "listado";
 export function AppointmentsView({
   professionalId,
   slotDurationMinutes,
+  profileModality,
 }: {
   professionalId: string;
   slotDurationMinutes: 45 | 60;
+  /** Modalidades del perfil: la agenda solo ofrece esas para cada franja. */
+  profileModality?: string[];
 }) {
   const [view, setView] = useState<View>("calendario");
 
@@ -44,6 +47,7 @@ export function AppointmentsView({
         <ProfessionalCalendar
           professionalId={professionalId}
           slotDurationMinutes={slotDurationMinutes}
+          profileModality={profileModality}
         />
       ) : (
         <MyAppointmentsList professionalId={professionalId} />

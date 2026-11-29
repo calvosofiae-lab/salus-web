@@ -1,6 +1,9 @@
 import "server-only";
 
+import { cacheLife } from "next/cache";
+import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/types/database";
 import { getDefaultAvatar } from "@/lib/avatar";
 import { formatLicense } from "@/features/professionals/lib/license";
 import { addDaysIso, isoDateInArgentina } from "@/features/appointments/lib/date";
@@ -54,24 +57,43 @@ export async function getHomeData(): Promise<HomeData> {
 
   const slots: Record<string, SiteSlot[]> = {};
   if (pros.length > 0) {
-    const { data: free, error: slotsError } = await supabase.rpc("get_upcoming_slots", {
-      p_professional_ids: pros.map((p) => p.id),
-      p_from: today,
-      p_days: UPCOMING_DAYS,
-    });
-    // Si falla, la web sigue: las tarjetas muestran "escribile" en vez de horarios.
-    if (slotsError) {
-      console.error("getHomeData: no se pudieron traer los horarios libres", slotsError);
-    } else {
-      for (const s of free ?? []) {
-        (slots[s.professional_id] ??= []).push({
-          date: s.slot_date,
-          time: s.start_time.slice(0, 5),
-          modality: s.modality,
-        });
+    try {
+      for (const s of await getUpcomingSlotsCached(
+        pros.map((p) => p.id).sort(),
+        today,
+      )) {
+        (slots[s.professionalId] ??= []).push(s.slot);
       }
+    } catch (slotsError) {
+      // Si falla, la web sigue: las tarjetas muestran "escribile" en vez de horarios.
+      console.error("getHomeData: no se pudieron traer los horarios libres", slotsError);
     }
   }
 
   return { pros, slots, days };
+}
+
+// Los horarios libres de toda la red se calculan como mucho una vez por minuto (la consulta
+// recorre una semana de agenda de cada profesional). La ficha y la reserva consultan siempre en
+// vivo, así que un horario recién ocupado nunca se puede reservar dos veces.
+async function getUpcomingSlotsCached(ids: string[], today: string) {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+
+  // Cliente sin cookies: son datos públicos, iguales para todas las visitas.
+  const supabase = createAnonClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false } },
+  );
+  const { data, error } = await supabase.rpc("get_upcoming_slots", {
+    p_professional_ids: ids,
+    p_from: today,
+    p_days: UPCOMING_DAYS,
+  });
+  if (error) throw error;
+  return (data ?? []).map((s) => ({
+    professionalId: s.professional_id,
+    slot: { date: s.slot_date, time: s.start_time.slice(0, 5), modality: s.modality } as SiteSlot,
+  }));
 }

@@ -36,17 +36,18 @@ function setRoleCacheCookie(response: NextResponse, userId: string, role: UserRo
   });
 }
 
-function isPublicPath(pathname: string) {
+// Rutas que piden sesión. Todo lo demás es público: la web, las fichas, las valoraciones, el
+// ingreso y los crons (cada route handler de /api/cron/ valida CRON_SECRET). Una dirección que
+// no existe muestra la página de "no encontrada" en vez de mandar al ingreso.
+// Si se agrega un panel nuevo con datos privados, tiene que sumarse acá.
+function isPrivatePath(pathname: string) {
   return (
-    pathname === "/" ||
-    pathname === "/auth" ||
-    pathname.startsWith("/auth/") ||
-    pathname === "/profesionales" ||
-    pathname.startsWith("/profesionales/") ||
-    pathname === "/valoracion" ||
-    pathname.startsWith("/valoracion/") ||
-    // Los crons no tienen sesión: cada route handler de /api/cron/ valida CRON_SECRET.
-    pathname.startsWith("/api/cron/")
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/profesional" ||
+    pathname.startsWith("/profesional/") ||
+    pathname === "/protected" ||
+    pathname.startsWith("/protected/")
   );
 }
 
@@ -101,7 +102,7 @@ export async function updateSession(request: NextRequest) {
     // también por las dudas de que haya quedado una de una sesión anterior sin cerrar bien.
     supabaseResponse.cookies.delete(ROLE_CACHE_COOKIE);
 
-    if (!isPublicPath(pathname)) {
+    if (isPrivatePath(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = "/auth/login";
       const redirectResponse = NextResponse.redirect(url);

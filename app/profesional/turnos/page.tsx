@@ -15,6 +15,7 @@ export default async function AppointmentsPage() {
       <AppointmentsView
         professionalId={professional.id}
         slotDurationMinutes={professional.slot_duration_minutes === 45 ? 45 : 60}
+        profileModality={professional.modality}
       />
     </div>
   );

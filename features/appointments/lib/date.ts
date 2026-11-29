@@ -14,8 +14,10 @@ export function toISODate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+// "Hoy" en Argentina, igual en el servidor (UTC) y en el navegador: si cada uno usara su propio
+// reloj, entre las 21 y las 24 no coincidirían y React avisaría que la página no hidrata.
 export function todayIso(): string {
-  return toISODate(new Date());
+  return isoDateInArgentina(new Date());
 }
 
 // month es 0-11 (como Date), no 1-12.

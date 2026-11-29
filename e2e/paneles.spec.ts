@@ -24,15 +24,44 @@ test("la profesional entra a su agenda y ve la modalidad de cada franja", async 
   await expect(page).toHaveURL(/\/profesional\/perfil/);
 });
 
+test("el admin entra al Tablero y ve las estadísticas", async ({ page }) => {
+  await login(page, SEED.admin);
+  await expect(page).toHaveURL(/\/admin\/tablero/);
+  await expect(page.getByRole("heading", { name: "Tablero" })).toBeVisible();
+  await expect(page.getByText("Profesionales activas", { exact: true })).toBeVisible();
+  await expect(page.getByText("Reservas de pacientes por mes")).toBeVisible();
+  await expect(page.getByText("Dónde está la red")).toBeVisible();
+});
+
+test("Rotación muestra la concentración, el empujón y los controles del buscador", async ({ page }) => {
+  await login(page, SEED.admin);
+  await expect(page).toHaveURL(/\/admin\/tablero/);
+  await page.getByRole("navigation", { name: "Secciones del panel" }).getByRole("link", { name: "Rotación" }).click();
+  await expect(page).toHaveURL(/\/admin\/rotacion/);
+  await expect(page.getByText("Las 10 con más reservas")).toBeVisible();
+  await expect(page.getByText("Cómo ordena el buscador")).toBeVisible();
+  await expect(page.getByRole("slider").first()).toBeVisible();
+  await expect(page.locator("table tbody tr").first()).toBeVisible();
+});
+
 test("el admin ve la lista de profesionales con sus acciones", async ({ page }) => {
   await login(page, SEED.admin);
+  await expect(page).toHaveURL(/\/admin\/tablero/);
+  await page
+    .getByRole("navigation", { name: "Secciones del panel" })
+    .getByRole("link", { name: "Profesionales", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/admin\/profesionales/);
   await expect(page.getByText("Nuevo profesional")).toBeVisible();
   const row = page.locator("tr", { hasText: SEED.lucia.name });
   await expect(row.getByText("Editar")).toBeVisible();
   await expect(row.getByText("Ver turnos")).toBeVisible();
-  await page.getByRole("link", { name: "Reportes" }).click();
-  await expect(page).toHaveURL(/\/admin\/reportes/);
+});
+
+test("una dirección que no existe muestra la página de no encontrada", async ({ page }) => {
+  const res = await page.goto("/esto-no-existe");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Esta página no existe" })).toBeVisible();
 });
 
 test("sin sesión, los paneles mandan al ingreso", async ({ page }) => {

@@ -43,7 +43,10 @@ const timeSelectClass =
 // Sugiere la siguiente franja a partir del fin de la última cargada ese día (en vez de repetir
 // 09:00-18:00, que casi siempre se superpondría con una franja ya existente). Si no queda lugar
 // antes de las 23:30, igual devuelve algo -- el trigger del backend avisa si se superpone.
-function suggestNextRange(dayRules: AvailabilityRule[]): { start: string; end: string } {
+function suggestNextRange(dayRules: AvailabilityRule[]): {
+  start: string;
+  end: string;
+} {
   if (dayRules.length === 0) return { start: DEFAULT_START, end: DEFAULT_END };
   const lastEnd = dayRules
     .map((r) => r.end_time.slice(0, 5))
@@ -61,17 +64,26 @@ function suggestNextRange(dayRules: AvailabilityRule[]): { start: string; end: s
 function RangeRow({
   rule,
   isSaving,
+  modalityOptions,
   onRemove,
   onSave,
 }: {
   rule: AvailabilityRule;
+  modalityOptions: typeof MODALITY_OPTIONS;
   isSaving: boolean;
   onRemove: (id: string) => void;
-  onSave: (id: string, start: string, end: string, modality: SlotModality) => void;
+  onSave: (
+    id: string,
+    start: string,
+    end: string,
+    modality: SlotModality,
+  ) => void;
 }) {
   const [start, setStart] = useState(rule.start_time.slice(0, 5));
   const [end, setEnd] = useState(rule.end_time.slice(0, 5));
-  const [modality, setModality] = useState<SlotModality>(rule.modality ?? "ambas");
+  const [modality, setModality] = useState<SlotModality>(
+    rule.modality ?? "ambas",
+  );
   const [rangeError, setRangeError] = useState<string | undefined>();
 
   const dirty =
@@ -124,21 +136,33 @@ function RangeRow({
             </option>
           ))}
         </select>
-        <select
-          aria-label="Modalidad de la franja"
-          className={`${timeSelectClass} w-auto`}
-          value={modality}
-          disabled={isSaving}
-          onChange={(e) => setModality(e.target.value as SlotModality)}
-        >
-          {MODALITY_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        {modalityOptions.length > 1 ? (
+          <select
+            aria-label="Modalidad de la franja"
+            className={`${timeSelectClass} w-auto`}
+            value={modality}
+            disabled={isSaving}
+            onChange={(e) => setModality(e.target.value as SlotModality)}
+          >
+            {modalityOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="px-1 text-xs text-muted-foreground">
+            {modalityOptions[0]?.label}
+          </span>
+        )}
         {dirty && (
-          <Button type="button" size="sm" variant="outline" disabled={isSaving} onClick={handleSave}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isSaving}
+            onClick={handleSave}
+          >
             Guardar
           </Button>
         )}
@@ -166,6 +190,7 @@ function DayRanges({
   day,
   dayRules,
   isSaving,
+  modalityOptions,
   onAdd,
   onRemove,
   onSave,
@@ -173,21 +198,40 @@ function DayRanges({
   day: { value: number; label: string };
   dayRules: AvailabilityRule[];
   isSaving: boolean;
+  modalityOptions: typeof MODALITY_OPTIONS;
   onAdd: (day: number, start: string, end: string) => void;
   onRemove: (id: string) => void;
-  onSave: (id: string, start: string, end: string, modality: SlotModality) => void;
+  onSave: (
+    id: string,
+    start: string,
+    end: string,
+    modality: SlotModality,
+  ) => void;
 }) {
-  const sortedRules = [...dayRules].sort((a, b) => a.start_time.localeCompare(b.start_time));
+  const sortedRules = [...dayRules].sort((a, b) =>
+    a.start_time.localeCompare(b.start_time),
+  );
 
   return (
     <div className="flex flex-wrap items-start gap-3 p-2.5">
-      <span className="w-32 shrink-0 pt-1.5 text-sm font-medium text-brand-navy">{day.label}</span>
+      <span className="w-32 shrink-0 pt-1.5 text-sm font-medium text-brand-navy">
+        {day.label}
+      </span>
       <div className="flex flex-col items-start gap-2">
         {sortedRules.length === 0 && (
-          <span className="pt-1.5 text-sm text-muted-foreground">Día libre</span>
+          <span className="pt-1.5 text-sm text-muted-foreground">
+            Día libre
+          </span>
         )}
         {sortedRules.map((rule) => (
-          <RangeRow key={rule.id} rule={rule} isSaving={isSaving} onRemove={onRemove} onSave={onSave} />
+          <RangeRow
+            key={rule.id}
+            rule={rule}
+            isSaving={isSaving}
+            modalityOptions={modalityOptions}
+            onRemove={onRemove}
+            onSave={onSave}
+          />
         ))}
         <Button
           type="button"
@@ -209,27 +253,46 @@ function DayRanges({
 
 export function WeeklyAvailabilityForm({
   professionalId,
+  profileModality,
   onChanged,
 }: {
   professionalId: string;
+  /** Modalidades del perfil. Si atiende de una sola forma, todas las franjas son de esa. */
+  profileModality?: string[];
   onChanged?: () => void;
 }) {
+  const onlyVirtual =
+    !!profileModality?.includes("virtual") &&
+    !profileModality.includes("presencial");
+  const onlyInPerson =
+    !!profileModality?.includes("presencial") &&
+    !profileModality.includes("virtual");
+  const modalityOptions = onlyVirtual
+    ? MODALITY_OPTIONS.filter((o) => o.value === "virtual")
+    : onlyInPerson
+      ? MODALITY_OPTIONS.filter((o) => o.value === "presencial")
+      : MODALITY_OPTIONS;
   const { rules, status, error, isSaving, addRule, removeRule, updateRule } =
     useAvailabilityRules(professionalId);
 
   return (
     <Card>
       <CardHeader className="pb-4">
-        <CardTitle className="text-base text-brand-navy">Horario semanal</CardTitle>
+        <CardTitle className="text-base text-brand-navy">
+          Horario semanal
+        </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Se atiende de lunes a sábado. Podés cargar más de una franja por día (por ejemplo,
-          mañana y tarde con un corte al mediodía). En cada franja elegí si atendés virtual,
-          presencial o las dos: así lo ven los pacientes al reservar. Los cambios solo afectan
-          turnos futuros, no modifican los ya reservados.
+          Se atiende de lunes a sábado. Podés cargar más de una franja por día
+          (por ejemplo, mañana y tarde con un corte al mediodía). En cada franja
+          elegí si atendés virtual, presencial o las dos: así lo ven los
+          pacientes al reservar. Los cambios solo afectan turnos futuros, no
+          modifican los ya reservados.
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {status === "loading" && <p className="text-sm text-muted-foreground">Cargando...</p>}
+        {status === "loading" && (
+          <p className="text-sm text-muted-foreground">Cargando...</p>
+        )}
         {status === "error" && (
           <p role="alert" className="text-sm text-red-600">
             Error al cargar tu disponibilidad.
@@ -248,8 +311,16 @@ export function WeeklyAvailabilityForm({
               day={day}
               dayRules={rules.filter((r) => r.day_of_week === day.value)}
               isSaving={isSaving}
+              modalityOptions={modalityOptions}
               onAdd={async (d, start, end) => {
-                const ok = await addRule(d, start, end);
+                const ok = await addRule(
+                  d,
+                  start,
+                  end,
+                  modalityOptions.length === 1
+                    ? modalityOptions[0].value
+                    : "ambas",
+                );
                 if (ok) onChanged?.();
               }}
               onRemove={async (id) => {

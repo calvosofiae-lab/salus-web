@@ -7,7 +7,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
+
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,7 +41,7 @@ export function LoginForm({
       <Card>
         <CardHeader>
           <span className="text-xs font-bold uppercase tracking-[.18em] text-[#4D8172]">Ingresar</span>
-          <CardTitle className="text-2xl text-brand-navy">Iniciar sesión</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight text-brand-navy">Iniciar sesión</h1>
           <CardDescription>
             Acceso para administradores y profesionales de SALUS
           </CardDescription>

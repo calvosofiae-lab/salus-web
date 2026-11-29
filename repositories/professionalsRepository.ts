@@ -183,6 +183,9 @@ export async function updateProfessional(
   if (normalized.province === "") normalized.province = null;
   if (normalized.city === "") normalized.city = null;
   if (normalized.license_province === "") normalized.license_province = null;
+  // Sin WhatsApp se guarda null: "" no pasa la validación de la base y no dejaba guardar el
+  // perfil a quien no tiene WhatsApp cargado.
+  if (normalized.whatsapp === "") normalized.whatsapp = null;
 
   const { error } = await supabase.from("professionals").update(normalized).eq("id", id);
   if (error) throw error;

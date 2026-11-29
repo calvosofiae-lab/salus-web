@@ -7,7 +7,7 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
+
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +47,7 @@ export function ForgotPasswordForm({
             <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-brand-teal/10">
               <CheckCircle2 className="size-5 text-brand-teal" aria-hidden="true" />
             </div>
-            <CardTitle className="text-2xl text-brand-navy">Revisá tu email</CardTitle>
+            <h1 className="text-2xl font-semibold leading-none tracking-tight text-brand-navy">Revisá tu email</h1>
             <CardDescription>Te enviamos instrucciones para restablecer la contraseña</CardDescription>
           </CardHeader>
           <CardContent>
@@ -55,12 +55,19 @@ export function ForgotPasswordForm({
               Si el email corresponde a una cuenta registrada, vas a recibir un correo para
               restablecer tu contraseña.
             </p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Revisá también spam. Si en unos minutos no te llegó, escribinos a{" "}
+              <a href="mailto:salusprofesionales@gmail.com" className="font-semibold text-primary underline">
+                salusprofesionales@gmail.com
+              </a>{" "}
+              y te ayudamos a entrar.
+            </p>
           </CardContent>
         </Card>
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl text-brand-navy">Restablecer contraseña</CardTitle>
+            <h1 className="text-2xl font-semibold leading-none tracking-tight text-brand-navy">Restablecer contraseña</h1>
             <CardDescription>
               Ingresá tu email y te enviamos un link para restablecer tu contraseña
             </CardDescription>

@@ -33,14 +33,16 @@ function expandBlockedDates(blocks: AvailabilityBlock[]): Set<string> {
 export function ProfessionalCalendar({
   professionalId,
   slotDurationMinutes: initialSlotDurationMinutes,
+  profileModality,
 }: {
   professionalId: string;
   slotDurationMinutes: 45 | 60;
+  profileModality?: string[];
 }) {
-  const today = useMemo(() => new Date(), []);
+  const today = useMemo(() => todayIso(), []);
   const [visibleMonth, setVisibleMonth] = useState({
-    year: today.getFullYear(),
-    month: today.getMonth(),
+    year: Number(today.slice(0, 4)),
+    month: Number(today.slice(5, 7)) - 1,
   });
   const [selectedDate, setSelectedDate] = useState(todayIso());
   // Estado propio (no solo el prop inicial): SlotDurationSetting vive en este mismo árbol y
@@ -141,7 +143,11 @@ export function ProfessionalCalendar({
         }}
       />
 
-      <WeeklyAvailabilityForm professionalId={professionalId} onChanged={handleDataChanged} />
+      <WeeklyAvailabilityForm
+        professionalId={professionalId}
+        profileModality={profileModality}
+        onChanged={handleDataChanged}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   getAppointmentsForProfessional,
+  getDoneAppointmentsForSurvey,
   rescheduleAppointment,
   updateAppointmentStatus,
 } from "@/repositories/appointmentsRepository";
@@ -12,17 +13,27 @@ import {
   notifyAppointmentSurveyEmail,
 } from "@/services/emailNotificationService";
 import { getErrorMessage } from "@/lib/errors";
+import { firstSurveyOfMonthIds, toWholeMonths } from "@/features/appointments/lib/survey";
 import type { Appointment, AppointmentStatus } from "@/features/appointments/types";
 
 export function useMyAppointments(professionalId: string, from: string, to: string) {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
+  // Turnos donde corresponde el botón "Enviar encuesta": el primer realizado del mes con cada
+  // paciente (ver firstSurveyOfMonthIds).
+  const [surveyIds, setSurveyIds] = useState<Set<string>>(new Set());
+
   const load = useCallback(async () => {
     setStatus("loading");
     try {
-      const data = await getAppointmentsForProfessional(professionalId, from, to);
+      const months = toWholeMonths(from, to);
+      const [data, done] = await Promise.all([
+        getAppointmentsForProfessional(professionalId, from, to),
+        getDoneAppointmentsForSurvey(professionalId, months.from, months.to),
+      ]);
       setAppointments(data);
+      setSurveyIds(firstSurveyOfMonthIds(done));
       setStatus("ready");
     } catch (err) {
       console.error("Error al cargar turnos:", err);
@@ -82,5 +93,5 @@ export function useMyAppointments(professionalId: string, from: string, to: stri
     }
   }
 
-  return { appointments, status, changeStatus, reschedule, reload: load };
+  return { appointments, surveyIds, status, changeStatus, reschedule, reload: load };
 }

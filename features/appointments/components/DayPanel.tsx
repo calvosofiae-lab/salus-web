@@ -20,6 +20,7 @@ export function DayPanel({
   date,
   dayAppointments,
   conflictIds,
+  surveyIds,
   changeStatus,
   reschedule,
   onDataChanged,
@@ -34,6 +35,7 @@ export function DayPanel({
   date: string;
   dayAppointments: Appointment[];
   conflictIds: Set<string>;
+  surveyIds: Set<string>;
   changeStatus: (
     id: string,
     status: AppointmentStatus,
@@ -160,6 +162,7 @@ export function DayPanel({
                     setJustRescheduled((prev) => ({ ...prev, [appt.id]: slot }))
                   }
                   isOutOfSchedule={conflictIds.has(appt.id)}
+                  canSendSurvey={surveyIds.has(appt.id)}
                 />
               ))}
             </div>

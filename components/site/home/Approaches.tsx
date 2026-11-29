@@ -101,7 +101,7 @@ function Matcher({ pros }: { pros: SitePro[] }) {
     <div className="matcher">
       <span className="eyebrow">Te ayudamos a elegir</span>
       <h3>Unas preguntas, tus mejores opciones</h3>
-      <p className="sub">Menos de un minuto. No guardamos tus respuestas.</p>
+      <p className="sub">No te llevará mucho tiempo. No guardamos tus respuestas.</p>
       <div className="progress">
         <i style={{ width: `${Math.min(100, ((index + 1) / (steps.length + 1)) * 100)}%` }} />
       </div>

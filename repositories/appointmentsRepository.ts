@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/types/database";
 import type { Appointment, AppointmentStatus } from "@/features/appointments/types";
+import type { SurveyCandidate } from "@/features/appointments/lib/survey";
 
 export interface BookAppointmentInput {
   professionalId: string;
@@ -46,6 +47,25 @@ export async function getAppointmentsForProfessional(
     .lte("appointment_date", to)
     .order("appointment_date")
     .order("start_time");
+
+  if (error) throw error;
+  return data ?? [];
+}
+
+// Turnos realizados (solo lo necesario para la regla de "una encuesta por mes").
+export async function getDoneAppointmentsForSurvey(
+  professionalId: string,
+  from: string,
+  to: string,
+): Promise<SurveyCandidate[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("id, appointment_date, start_time, patient_email, patient_whatsapp")
+    .eq("professional_id", professionalId)
+    .eq("status", "realizado")
+    .gte("appointment_date", from)
+    .lte("appointment_date", to);
 
   if (error) throw error;
   return data ?? [];

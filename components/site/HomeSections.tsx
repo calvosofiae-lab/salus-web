@@ -10,13 +10,13 @@ export function HowItWorks() {
         <div className="sec-head center">
           <span className="eyebrow">Cómo funciona</span>
           <h2>
-            Empezar terapia no tendría que ser{" "}
+            Empezar terapia no tendría que ser tan{" "}
             <span className="serif" style={{ color: "var(--sage)" }}>
               difícil
             </span>
           </h2>
           <p className="lead">
-            Tres pasos simples para pasar de “necesito ayuda” a tu primera sesión.
+            Te acercamos a tu primera sesión, en tres simples pasos.
           </p>
         </div>
         <div className="steps">

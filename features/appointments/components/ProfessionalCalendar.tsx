@@ -55,7 +55,7 @@ export function ProfessionalCalendar({
     [visibleMonth],
   );
 
-  const { appointments, status, changeStatus, reschedule, reload } = useMyAppointments(
+  const { appointments, surveyIds, status, changeStatus, reschedule, reload } = useMyAppointments(
     professionalId,
     monthBounds.start,
     monthBounds.end,
@@ -122,6 +122,7 @@ export function ProfessionalCalendar({
           date={selectedDate}
           dayAppointments={dayAppointments}
           conflictIds={conflictIds}
+          surveyIds={surveyIds}
           changeStatus={changeStatus}
           reschedule={reschedule}
           onDataChanged={handleDataChanged}

@@ -29,6 +29,7 @@ export function AppointmentListItem({
   justRescheduledTo,
   onRescheduled,
   isOutOfSchedule,
+  canSendSurvey = false,
 }: {
   appointment: Appointment;
   professionalId: string;
@@ -40,6 +41,8 @@ export function AppointmentListItem({
   justRescheduledTo: { date: string; time: string } | null;
   onRescheduled: (slot: { date: string; time: string }) => void;
   isOutOfSchedule?: boolean;
+  // Solo en el primer turno realizado del mes con ese paciente (una encuesta por mes).
+  canSendSurvey?: boolean;
 }) {
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<{ date: string; time: string } | null>(null);
@@ -89,7 +92,7 @@ export function AppointmentListItem({
   }
 
   const surveyLink =
-    appointment.status === "realizado" && appointment.rating_token
+    canSendSurvey && appointment.status === "realizado" && appointment.rating_token
       ? `${typeof window !== "undefined" ? window.location.origin : ""}/valoracion/${appointment.rating_token}`
       : null;
 

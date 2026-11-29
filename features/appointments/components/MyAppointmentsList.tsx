@@ -16,7 +16,7 @@ import type { Appointment } from "@/features/appointments/types";
 // habilitadas (cambio de estado, reprogramar) porque es el propio profesional viendo su agenda.
 export function MyAppointmentsList({ professionalId }: { professionalId: string }) {
   const { from, to, setFrom, setTo } = useDateRange();
-  const { appointments, status, changeStatus, reschedule } = useMyAppointments(
+  const { appointments, surveyIds, status, changeStatus, reschedule } = useMyAppointments(
     professionalId,
     from,
     to,
@@ -108,6 +108,7 @@ export function MyAppointmentsList({ professionalId }: { professionalId: string 
                       setJustRescheduled((prev) => ({ ...prev, [appt.id]: slot }))
                     }
                     isOutOfSchedule={conflictIds.has(appt.id)}
+                    canSendSurvey={surveyIds.has(appt.id)}
                   />
                 ))}
             </div>

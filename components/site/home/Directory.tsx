@@ -104,7 +104,7 @@ export function Directory({
           <span className="eyebrow">Profesionales</span>
           <h2>Conocé a la red</h2>
           <p className="lead">
-            Cada perfil muestra cómo trabaja, su matrícula y el valor de la
+            Cada perfil muestra una breve presentación, cómo trabaja, su matrícula y el valor de la
             sesión. Tocá una tarjeta para ver más y reservar.
           </p>
         </div>

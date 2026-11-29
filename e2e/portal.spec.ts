@@ -31,7 +31,9 @@ test("un ?next= a otra dirección no se sigue", async ({ page }) => {
 });
 
 test("la profesional deja un comentario y el admin lo responde", async ({ page, browser }) => {
-  const message = `Comentario de prueba ${Date.now()}`;
+  const stamp = Date.now();
+  const message = `Comentario de prueba ${stamp}`;
+  const reply = `Gracias, lo revisamos (${stamp}).`;
   await page.goto("/auth/login?next=/profesional/novedades");
   await login(page, SEED.lucia.email);
   await expect(page).toHaveURL(/\/profesional\/novedades/);
@@ -47,12 +49,12 @@ test("la profesional deja un comentario y el admin lo responde", async ({ page, 
   await login(admin, SEED.admin);
   await expect(admin).toHaveURL(/\/admin\/novedades/);
   const row = admin.locator("div", { hasText: message }).filter({ has: admin.getByRole("button", { name: "Guardar respuesta" }) }).last();
-  await row.getByPlaceholder("Respuesta (la ve la profesional en su portal)").fill("Gracias, lo revisamos.");
+  await row.getByPlaceholder("Respuesta (la ve la profesional en su portal)").fill(reply);
   await row.getByRole("button", { name: "Guardar respuesta" }).click();
   await expect(admin.locator("div", { hasText: message }).getByText("Leído").first()).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("Gracias, lo revisamos.")).toBeVisible();
+  await expect(page.getByText(reply)).toBeVisible();
 });
 
 test("el admin publica una novedad y la profesional la ve", async ({ page, browser }) => {

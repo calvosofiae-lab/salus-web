@@ -8,12 +8,28 @@ import { useLogout } from "@/features/auth/hooks/useLogout";
 import { cn } from "@/lib/utils";
 import { lastNewsSeen } from "@/features/portal/lib/newsSeen";
 import { getLatestPostDate } from "@/repositories/portalRepository";
+import { getProFeatures, type ProFeatures } from "@/repositories/myPracticeRepository";
 
 export interface PanelTab {
   href: string;
   label: string;
   /** Muestra un punto si hay publicaciones del portal sin ver. */
   newsDot?: boolean;
+  /** Pestaña que Sofi y Cele prenden o apagan desde el panel admin. Oculta hasta confirmar. */
+  feature?: keyof ProFeatures;
+}
+
+// Las pestañas con `feature` se muestran solo si la sección está prendida.
+function useVisibleTabs(tabs: PanelTab[]) {
+  const needs = tabs.some((t) => t.feature);
+  const [features, setFeatures] = useState<ProFeatures | null>(null);
+  useEffect(() => {
+    if (!needs) return;
+    getProFeatures()
+      .then(setFeatures)
+      .catch(() => setFeatures({ patients: false, income: false }));
+  }, [needs]);
+  return tabs.filter((t) => !t.feature || features?.[t.feature]);
 }
 
 function NewsDot() {
@@ -39,8 +55,9 @@ function NewsDot() {
   );
 }
 
-function ActiveAware({ tabs }: { tabs: PanelTab[] }) {
+function ActiveAware({ tabs: all }: { tabs: PanelTab[] }) {
   const pathname = usePathname();
+  const tabs = useVisibleTabs(all);
   return <TabLinks tabs={tabs} isActive={(t) => pathname === t.href || pathname.startsWith(`${t.href}/`)} />;
 }
 
@@ -69,7 +86,11 @@ function TabLinks({ tabs, isActive }: { tabs: PanelTab[]; isActive: (t: PanelTab
 
 /** Pestañas del panel. Con `static` no marca ninguna activa (es el fallback del prerender). */
 export function PanelTabs({ tabs, static: isStatic = false }: { tabs: PanelTab[]; static?: boolean }) {
-  return isStatic ? <TabLinks tabs={tabs} isActive={() => false} /> : <ActiveAware tabs={tabs} />;
+  return isStatic ? (
+    <TabLinks tabs={tabs.filter((t) => !t.feature)} isActive={() => false} />
+  ) : (
+    <ActiveAware tabs={tabs} />
+  );
 }
 
 export function PanelLogout() {

@@ -101,9 +101,44 @@ export interface Database {
         Relationships: [];
       };
       search_settings: {
-        Row: { id: number; featured_level: number; newcomer_level: number; updated_at: string };
-        Insert: { id?: number; featured_level?: number; newcomer_level?: number; updated_at?: string };
-        Update: { id?: number; featured_level?: number; newcomer_level?: number; updated_at?: string };
+        Row: {
+          id: number;
+          featured_level: number;
+          newcomer_level: number;
+          pro_patients_enabled: boolean;
+          pro_income_enabled: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          id?: number;
+          featured_level?: number;
+          newcomer_level?: number;
+          pro_patients_enabled?: boolean;
+          pro_income_enabled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          featured_level?: number;
+          newcomer_level?: number;
+          pro_patients_enabled?: boolean;
+          pro_income_enabled?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      // Notas privadas de cada profesional sobre sus pacientes (20261202000000).
+      patient_notes: {
+        Row: {
+          id: string;
+          professional_id: string;
+          patient_key: string;
+          body: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: { id?: string; professional_id: string; patient_key: string; body: string };
+        Update: { body?: string };
         Relationships: [];
       };
       profiles: {
@@ -541,6 +576,43 @@ export interface Database {
       get_admin_search_breakdown: {
         Args: { p_days?: number };
         Returns: { filter_key: string; filter_value: string; uses: number }[];
+      };
+      get_professional_features: {
+        Args: Record<string, never>;
+        Returns: { patients: boolean; income: boolean }[];
+      };
+      get_my_patients: {
+        Args: Record<string, never>;
+        Returns: {
+          patient_key: string;
+          first_name: string;
+          last_name: string;
+          whatsapp: string;
+          whatsapp_country: string;
+          email: string | null;
+          sessions: number;
+          no_shows: number;
+          cancelled: number;
+          first_date: string | null;
+          last_date: string | null;
+          next_date: string | null;
+          next_time: string | null;
+          last_modality: AppointmentModality | null;
+          note_count: number;
+        }[];
+      };
+      get_my_income: {
+        Args: { p_months_back?: number; p_months_ahead?: number };
+        Returns: {
+          month: string;
+          done: number;
+          unmarked: number;
+          upcoming: number;
+          no_shows: number;
+          cancelled: number;
+          new_patients: number;
+          profile_views: number;
+        }[];
       };
       get_upcoming_slots: {
         Args: { p_professional_ids: string[]; p_from: string; p_days?: number };

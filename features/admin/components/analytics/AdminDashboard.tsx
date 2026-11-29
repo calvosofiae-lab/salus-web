@@ -35,7 +35,7 @@ const VALUE_NAMES: Record<string, string> = {
   psiquiatra: "Psiquiatría",
   os: "Obra social o reintegro",
   mujer: "Mujer",
-  hombre: "Hombre",
+  hombre: "Varón",
   psiquiatria: "Psiquiatría",
 };
 

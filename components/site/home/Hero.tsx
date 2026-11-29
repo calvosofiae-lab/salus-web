@@ -250,7 +250,7 @@ export function Hero({
                   value={filters.coverage}
                   onChange={(e) => setFilter("coverage", e.target.value as SiteFilters["coverage"])}
                 >
-                  <option value="">Todas</option>
+                  <option value="">Particular</option>
                   <option value="os">Obra social o reintegro</option>
                 </select>
               </div>
@@ -261,9 +261,9 @@ export function Hero({
                   value={filters.gender}
                   onChange={(e) => setFilter("gender", e.target.value as SiteFilters["gender"])}
                 >
-                  <option value="">Me da igual</option>
+                  <option value="">Sin preferencia</option>
                   <option value="mujer">Mujer</option>
-                  <option value="hombre">Hombre</option>
+                  <option value="hombre">Varón</option>
                 </select>
               </div>
               {filters.modality === "presencial" && (
@@ -315,7 +315,7 @@ export function Hero({
             </span>
             <div>
               <b>Matriculados</b>
-              <span>Título habilitante y matrícula a la vista en cada perfil.</span>
+              <span>Matrícula a la vista en cada perfil.</span>
             </div>
           </div>
           <div className="trust-item">

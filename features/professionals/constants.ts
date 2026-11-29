@@ -15,7 +15,7 @@ export const COVERAGE_OPTIONS = [
 
 export const GENDER_OPTIONS = [
   { value: "mujer", label: "Mujer" },
-  { value: "hombre", label: "Hombre" },
+  { value: "hombre", label: "Varón" },
 ] as const;
 
 export const LICENSE_TYPE_OPTIONS = [

@@ -55,7 +55,7 @@ const FILTER_LABELS: Partial<
   province: (f) => (f.province ? `En ${f.province}` : ""),
   coverage: (f) => (f.coverage ? "Obra social o reintegro" : ""),
   gender: (f) =>
-    ({ mujer: "Profesional mujer", hombre: "Profesional hombre", "": "" })[
+    ({ mujer: "Profesional mujer", hombre: "Profesional varón", "": "" })[
       f.gender
     ],
 };

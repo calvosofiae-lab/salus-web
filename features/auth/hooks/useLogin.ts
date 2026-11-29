@@ -6,6 +6,15 @@ import { createClient } from "@/lib/supabase/client";
 import { getOwnProfile } from "@/repositories/profilesRepository";
 import { getErrorMessage } from "@/lib/errors";
 
+// Ruta a la que volver después de ingresar (?next=). Solo rutas internas del panel que
+// corresponde al rol: nunca una dirección externa ni de otro panel.
+function safeNext(role: string): string | null {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next || !/^\/(admin|profesional)(\/[a-z0-9-]+)*$/.test(next)) return null;
+  const prefix = role === "admin" ? "/admin" : "/profesional";
+  return next === prefix || next.startsWith(`${prefix}/`) ? next : null;
+}
+
 export function useLogin() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -28,7 +37,7 @@ export function useLogin() {
         throw new Error("No se encontró un perfil asociado a este usuario.");
       }
 
-      router.push(profile.role === "admin" ? "/admin" : "/profesional");
+      router.push(safeNext(profile.role) ?? (profile.role === "admin" ? "/admin" : "/profesional"));
     } catch (err) {
       setError(getErrorMessage(err, "Ocurrió un error al iniciar sesión"));
     } finally {

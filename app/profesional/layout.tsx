@@ -6,6 +6,7 @@ const TABS = [
   { href: "/profesional/turnos", label: "Agenda" },
   { href: "/profesional/perfil", label: "Mi perfil" },
   { href: "/profesional/reportes", label: "Reportes" },
+  { href: "/profesional/novedades", label: "Novedades", newsDot: true },
 ];
 
 export default function ProfessionalLayout({ children }: { children: React.ReactNode }) {

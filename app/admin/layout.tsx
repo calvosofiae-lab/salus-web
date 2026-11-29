@@ -4,6 +4,7 @@ const TABS = [
   { href: "/admin/tablero", label: "Tablero" },
   { href: "/admin/rotacion", label: "Rotación" },
   { href: "/admin/profesionales", label: "Profesionales" },
+  { href: "/admin/novedades", label: "Novedades" },
   { href: "/admin/reportes", label: "Reportes" },
   { href: "/admin/cuenta", label: "Mi cuenta" },
 ];

@@ -18,6 +18,11 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
+// Portal de novedades (20261201000000).
+export type PortalPostKind = "aviso" | "novedad" | "proximo";
+export type FeedbackKind = "mejora" | "problema" | "comentario";
+export type FeedbackStatus = "nuevo" | "visto" | "hecho";
+
 export type SlotModality = "virtual" | "presencial" | "ambas";
 export type AppointmentModality = "virtual" | "presencial";
 export type EmailRecipientType = "patient" | "professional";
@@ -38,6 +43,63 @@ export type ReviewCommentStatus = "pending" | "published" | "hidden";
 export interface Database {
   public: {
     Tables: {
+      portal_posts: {
+        Row: {
+          id: string;
+          kind: PortalPostKind;
+          title: string;
+          body: string;
+          pinned: boolean;
+          published_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          kind: PortalPostKind;
+          title: string;
+          body: string;
+          pinned?: boolean;
+          published_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          kind?: PortalPostKind;
+          title?: string;
+          body?: string;
+          pinned?: boolean;
+          published_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      professional_feedback: {
+        Row: {
+          id: string;
+          professional_id: string;
+          kind: FeedbackKind;
+          message: string;
+          status: FeedbackStatus;
+          admin_reply: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          professional_id: string;
+          kind: FeedbackKind;
+          message: string;
+          status?: FeedbackStatus;
+          admin_reply?: string | null;
+        };
+        Update: {
+          status?: FeedbackStatus;
+          admin_reply?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       search_settings: {
         Row: { id: number; featured_level: number; newcomer_level: number; updated_at: string };
         Insert: { id?: number; featured_level?: number; newcomer_level?: number; updated_at?: string };

@@ -1,14 +1,42 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { cn } from "@/lib/utils";
+import { lastNewsSeen } from "@/features/portal/lib/newsSeen";
+import { getLatestPostDate } from "@/repositories/portalRepository";
 
 export interface PanelTab {
   href: string;
   label: string;
+  /** Muestra un punto si hay publicaciones del portal sin ver. */
+  newsDot?: boolean;
+}
+
+function NewsDot() {
+  const [unread, setUnread] = useState(false);
+  useEffect(() => {
+    let latest: string | null = null;
+    const check = () => {
+      const seen = lastNewsSeen();
+      setUnread(!!latest && (!seen || latest > seen));
+    };
+    getLatestPostDate()
+      .then((d) => {
+        latest = d;
+        check();
+      })
+      .catch(() => {});
+    window.addEventListener("salus:novedades:visto", check);
+    return () => window.removeEventListener("salus:novedades:visto", check);
+  }, []);
+  if (!unread) return null;
+  return (
+    <span className="ml-1.5 inline-block size-2 rounded-full bg-[#E2B05C] align-middle" aria-label="(hay novedades)" />
+  );
 }
 
 function ActiveAware({ tabs }: { tabs: PanelTab[] }) {
@@ -32,6 +60,7 @@ function TabLinks({ tabs, isActive }: { tabs: PanelTab[]; isActive: (t: PanelTab
           )}
         >
           {t.label}
+          {t.newsDot && <NewsDot />}
         </Link>
       ))}
     </>

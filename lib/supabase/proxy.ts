@@ -105,6 +105,9 @@ export async function updateSession(request: NextRequest) {
     if (isPrivatePath(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = "/auth/login";
+      // Para volver acá después de ingresar (useLogin solo acepta rutas del panel del rol).
+      url.search = "";
+      url.searchParams.set("next", pathname);
       const redirectResponse = NextResponse.redirect(url);
       redirectResponse.cookies.delete(ROLE_CACHE_COOKIE);
       return redirectResponse;

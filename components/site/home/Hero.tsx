@@ -85,10 +85,11 @@ function Orbit({ pros }: { pros: SitePro[] }) {
               <div className="av-in">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.photo} alt="" />
+                {/* Dentro de la foto para que el tilde no quede torcido mientras gira la órbita. */}
+                <span className="ok">
+                  <Icon name="i-check" />
+                </span>
               </div>
-              <span className="ok">
-                <Icon name="i-check" />
-              </span>
             </button>
           );
         })}

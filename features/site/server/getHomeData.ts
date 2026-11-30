@@ -84,8 +84,13 @@ export async function getHomeData(): Promise<HomeData> {
 // Devuelve los horarios de los próximos UPCOMING_DAYS días ("Turnos disponibles" y tarjetas) y,
 // para quien no tiene ninguno en esa semana, su próximo horario libre aunque sea más adelante:
 // toda tarjeta muestra un "próximo turno" si la profesional tiene alguno en la agenda.
+//
+// "use cache: remote" y no "use cache": en Vercel cada visita puede caer en otra instancia y
+// "use cache" guarda en la memoria de esa instancia, así que casi nunca se reutilizaba y la
+// portada recalculaba los horarios de toda la red en cada visita (~1,5 s). La versión remote
+// guarda en la caché compartida de la plataforma; en local (sin esa caché) usa la memoria.
 async function getUpcomingSlotsCached(today: string) {
-  "use cache";
+  "use cache: remote";
   cacheLife({ stale: 30, revalidate: 60, expire: 300 });
 
   // Cliente sin cookies: son datos públicos, iguales para todas las visitas.

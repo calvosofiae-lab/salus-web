@@ -24,7 +24,7 @@ const CHOICES: Record<Exclude<Key, "place">, { title: string; options: [string, 
     options: [
       ["virtual", "Virtual", "desde casa"],
       ["presencial", "Presencial", "en consultorio"],
-      ["", "Me da igual"],
+      ["", "Sin preferencia"],
     ],
   },
   ap: {

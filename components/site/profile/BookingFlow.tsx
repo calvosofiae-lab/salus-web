@@ -83,7 +83,11 @@ export function BookingFlow({
   // Horarios conocidos: los de las próximas dos semanas (vienen del servidor) más los de
   // cualquier otra fecha que la persona consulte.
   const [slots, setSlots] = useState<SiteSlot[]>(initialSlots);
-  const [extraDay, setExtraDay] = useState<string | null>(null);
+  // El horario que llega de la portada puede ser de un día después de las dos semanas visibles
+  // (el próximo turno de quien no tiene antes): ese día se suma a la tira.
+  const [extraDay, setExtraDay] = useState<string | null>(
+    preset.date && !days.includes(preset.date) ? preset.date : null,
+  );
   const [mode, setMode] = useState<Mode | null>(
     onlyMode ?? preset.mode ?? null,
   );

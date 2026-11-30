@@ -246,8 +246,12 @@ function NetworkAgenda({
 
   const pool = useMemo(
     () =>
-      list.flatMap((p) => (slots[p.id] ?? []).map((s) => ({ ...s, pro: p }))),
-    [list, slots],
+      // Solo la semana visible: slots también trae el próximo turno de quien no tiene en la
+      // semana (para las tarjetas), y acá no tiene que sumar ciudades ni horarios.
+      list.flatMap((p) =>
+        (slots[p.id] ?? []).filter((s) => days.includes(s.date)).map((s) => ({ ...s, pro: p })),
+      ),
+    [list, slots, days],
   );
 
   // Ciudades con turnos presenciales libres, agrupadas por provincia, con cuántas profesionales.

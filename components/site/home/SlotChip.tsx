@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/site/icons";
-import { dayShort } from "@/features/site/lib/format";
+import { dayShortWithMonth } from "@/features/site/lib/format";
 import type { SiteSlot } from "@/features/site/types";
 
 export function bookingHref(proId: string, slot?: SiteSlot, mode?: "virtual" | "presencial") {
@@ -53,7 +53,7 @@ export function SlotChip({
       onClick={(e) => e.stopPropagation()}
     >
       <ModeIcon modality={slot.modality} />
-      {label ?? `${dayShort(slot.date)} · ${slot.time}`}
+      {label ?? `${dayShortWithMonth(slot.date)} · ${slot.time}`}
     </Link>
   );
 }

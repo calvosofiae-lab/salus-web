@@ -64,7 +64,7 @@ function NextSlots({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
       <div className="nslots">
         <span className="lbl2">Próximos turnos</span>
         <span style={{ fontSize: 13, color: "var(--muted)" }}>
-          Sin horarios esta semana · podés escribirle
+          Sin horarios por ahora · podés escribirle
         </span>
       </div>
     );

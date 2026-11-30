@@ -92,6 +92,15 @@ export function dayShort(date: string): string {
   return `${DOW[d.getDay()]} ${d.getDate()}`;
 }
 
+/** Como dayShort, pero suma el mes cuando la fecha está a más de dos semanas ("Lun 18 ene"). */
+export function dayShortWithMonth(date: string): string {
+  const d = parseIso(date);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const far = (d.getTime() - today.getTime()) / 86_400_000 > 13;
+  return far ? `${dayShort(date)} ${MONTHS[d.getMonth()].slice(0, 3)}` : dayShort(date);
+}
+
 export function dayParts(date: string): { dow: string; day: number } {
   const d = parseIso(date);
   return { dow: DOW[d.getDay()], day: d.getDate() };

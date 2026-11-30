@@ -57,6 +57,24 @@ export async function ProfessionalProfileServer({
   if (slotsError)
     console.error("Ficha: no se pudieron traer los horarios", slotsError);
 
+  // Si llega desde la portada con el próximo turno de alguien que no tiene en estas dos semanas
+  // (?fecha= más adelante), se traen también los horarios de ese día para que quede elegido.
+  const presetDate = pick(query.fecha);
+  if (
+    presetDate &&
+    /^\d{4}-\d{2}-\d{2}$/.test(presetDate) &&
+    presetDate > days[days.length - 1]
+  ) {
+    const { data: extra } = await supabase.rpc("get_upcoming_slots", {
+      p_professional_ids: [id],
+      p_from: presetDate,
+      p_days: 1,
+    });
+    for (const s of extra ?? []) {
+      slots.push({ date: s.slot_date, time: s.start_time.slice(0, 5), modality: s.modality });
+    }
+  }
+
   const whatsappHref = professional.whatsapp
     ? buildWhatsappLink(
         professional.whatsapp,

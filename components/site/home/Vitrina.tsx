@@ -43,7 +43,6 @@ export function Vitrina({ pros, slots }: { pros: SitePro[]; slots: Record<string
                 destacadas
               </span>
             </h2>
-            <p className="lead">Perfiles completos y con turnos esta semana.</p>
           </div>
           {featured.length > 1 && (
             <div className="vit-nav">

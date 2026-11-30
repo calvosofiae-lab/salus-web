@@ -233,7 +233,10 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .appr summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 22px;cursor:pointer}
 .salus .appr summary::-webkit-details-marker{display:none}
 .salus .appr summary h3{font-size:18px;flex:1}
-.salus .appr summary .pm{width:32px;height:32px;border-radius:50%;background:var(--cream);display:grid;place-items:center;transition:transform .3s var(--ease)}
+.salus .appr summary .pm{position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--cream);color:var(--navy);transition:transform .3s var(--ease)}
+/* La cruz se dibuja con dos líneas (no con el carácter "+") para que quede centrada al girar. */
+.salus .appr summary .pm::before,.salus .appr summary .pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;border-radius:2px;background:currentColor}
+.salus .appr summary .pm::after{transform:rotate(90deg)}
 .salus .appr[open] summary .pm{transform:rotate(45deg);background:var(--sage);color:#fff}
 .salus .appr .swatch{width:12px;height:12px;border-radius:50%;flex:none}
 .salus .appr .body{padding:0 22px 22px 50px;color:var(--muted);font-size:15.5px}

@@ -224,7 +224,7 @@ export function Approaches({ pros }: { pros: SitePro[] }) {
                   <summary>
                     <span className="swatch" style={{ background: a.color }} />
                     <h3>{a.title}</h3>
-                    <span className="pm">+</span>
+                    <span className="pm" aria-hidden="true" />
                   </summary>
                   <div className="body">{a.body}</div>
                 </details>

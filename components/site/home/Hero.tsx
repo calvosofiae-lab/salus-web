@@ -314,7 +314,7 @@ export function Hero({
               <Icon name="i-shield" />
             </span>
             <div>
-              <b>Matriculados</b>
+              <b>Profesionales con matrícula</b>
               <span>Matrícula a la vista en cada perfil.</span>
             </div>
           </div>
@@ -323,8 +323,8 @@ export function Hero({
               <Icon name="i-heart" />
             </span>
             <div>
-              <b>{CONSULTATION_REASONS.length} motivos de consulta</b>
-              <span>Infancias, pareja, TCA, perinatal, neurodivergencias y más.</span>
+              <b>Diversidad de motivos de consulta</b>
+              <span>Infancias, pareja, TCA, salud perinatal, neurodivergencias y más.</span>
             </div>
           </div>
           <div className="trust-item">
@@ -332,8 +332,8 @@ export function Hero({
               <Icon name="i-receipt" />
             </span>
             <div>
-              <b>Precio claro</b>
-              <span>Ves el valor de la sesión y si hace reintegros antes de escribir.</span>
+              <b>Honorarios transparentes</b>
+              <span>Conocé el valor de la sesión y la posibilidad de reintegros antes de reservar.</span>
             </div>
           </div>
           <div className="trust-item">
@@ -342,7 +342,7 @@ export function Hero({
             </span>
             <div>
               <b>Contacto directo</b>
-              <span>Hablás con la profesional, sin intermediarios.</span>
+              <span>Comunicate directamente con el equipo profesional, sin intermediarios.</span>
             </div>
           </div>
         </div>

@@ -21,6 +21,7 @@ import {
   timeLabelOf,
   resolveProfessionalContact,
 } from "@/services/emailDelivery";
+import { professionalPath } from "@/features/site/lib/profileUrl";
 
 // Server Action: no hay `window` para armar el link absoluto de la encuesta (a diferencia del
 // mismo link armado client-side en AppointmentListItem.tsx para el envío manual por WhatsApp).
@@ -174,7 +175,7 @@ export async function notifyAppointmentCancelledEmail(appointmentId: string): Pr
       professionalFullName: professional.full_name,
       dateLabel: formatLongDate(appointment.appointment_date),
       timeLabel: timeLabelOf(appointment.start_time),
-      professionalProfileLink: `${getSiteUrl()}/profesionales/${professional.id}`,
+      professionalProfileLink: `${getSiteUrl()}${professionalPath({ id: professional.id, name: professional.full_name ?? "" })}`,
       professionalContact: await resolveProfessionalContact(admin, professional),
     }),
   });

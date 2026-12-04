@@ -50,7 +50,9 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 
 /* Nav */
 .salus .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;transition:background .35s,box-shadow .35s,backdrop-filter .35s}
-.salus .nav.scrolled{background:rgba(250,247,242,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line)}
+/* Solo blur(): con "saturate(1.4) blur(14px)" el minificador del build borraba la propiedad entera
+   y en producción el texto se leía por detrás del menú al bajar. */
+.salus .nav.scrolled{background:rgba(250,247,242,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
 .salus .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:78px;gap:20px}
 .salus .brand{display:flex;align-items:center;gap:12px}
 .salus .brand svg{width:44px;height:44px}

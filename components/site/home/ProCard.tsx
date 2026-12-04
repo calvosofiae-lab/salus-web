@@ -73,7 +73,7 @@ function NextSlots({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
     <div className="nslots">
       <span className="lbl2">Próximos turnos</span>
       {slots.slice(0, 3).map((s) => (
-        <SlotChip key={`${s.date}-${s.time}`} proId={pro.id} slot={s} />
+        <SlotChip key={`${s.date}-${s.time}`} pro={pro} slot={s} />
       ))}
     </div>
   );
@@ -82,7 +82,7 @@ function NextSlots({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
 export function ProCard({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
   const router = useRouter();
   const dest = featuredLabel(pro);
-  const href = bookingHref(pro.id);
+  const href = bookingHref(pro);
   const tags = pro.orientations.map(orientationLabel);
 
   return (

@@ -20,7 +20,7 @@ import {
 } from "@/features/site/lib/format";
 import type { SitePro, SiteSlot } from "@/features/site/types";
 
-// Ficha pública del profesional (/profesionales/[id]). En la maqueta es un modal; acá es una
+// Ficha pública del profesional (/profesionales/nombre-apellido-1a2b3c4d, ver profileUrl.ts). En la maqueta es un modal; acá es una
 // página con el mismo diseño para que cada profesional tenga su link (lo usan los mails de
 // cancelación y lo comparten las profesionales).
 export function ProfilePage({
@@ -31,8 +31,11 @@ export function ProfilePage({
   durationMinutes,
   links,
   preset,
+  canonicalPath,
 }: {
   pro: SitePro;
+  /** Dirección con nombre de la ficha: si se entró por una vieja (con el id), se muestra esta. */
+  canonicalPath: string;
   slots: SiteSlot[];
   slotsFailed?: boolean;
   days: string[];
@@ -49,6 +52,17 @@ export function ProfilePage({
   useEffect(() => {
     trackProfileView(pro.id);
   }, [pro.id]);
+
+  // Si se entró por una dirección vieja (/profesionales/<id>), la barra del navegador pasa a
+  // mostrar la dirección con nombre, sin recargar: así, si la copian para compartir, es la buena.
+  useEffect(() => {
+    const { pathname, search, hash } = window.location;
+    if (decodeURIComponent(pathname) !== canonicalPath) {
+      // null y no history.state: así Next.js se entera del cambio y no vuelve a la dirección vieja
+      // después de reservar (al ver su propio estado, lo ignoraba).
+      window.history.replaceState(null, "", `${canonicalPath}${search}${hash}`);
+    }
+  }, [canonicalPath]);
   const place = placeOf(pro);
   const modality =
     attendsInPerson(pro) && attendsOnline(pro)

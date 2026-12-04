@@ -13,6 +13,7 @@ import {
   placeOf,
   proTitle,
 } from "@/features/site/lib/format";
+import { professionalPath } from "@/features/site/lib/profileUrl";
 import type { SitePro } from "@/features/site/types";
 
 type Answers = { mod?: string; place?: string; ap?: string; re?: string };
@@ -165,7 +166,7 @@ function Matcher({ pros }: { pros: SitePro[] }) {
         ) : (
           <div className="results">
             {results.map(({ p, hits, asked }) => (
-              <Link key={p.id} href={`/profesionales/${p.id}`} className="res">
+              <Link key={p.id} href={professionalPath(p)} className="res">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.photo} alt="" />
                 <div>

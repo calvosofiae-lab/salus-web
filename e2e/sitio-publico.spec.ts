@@ -52,7 +52,8 @@ test.describe("Portada", () => {
     const card = page.locator("#profesionales article", { hasText: SEED.lucia.name });
     await expect(card.locator(".nslots .ns").first()).toBeVisible();
     await card.locator("h3").click();
-    await expect(page).toHaveURL(new RegExp(`/profesionales/${SEED.lucia.id}`));
+    // Dirección con nombre + los 8 primeros caracteres del id (features/site/lib/profileUrl.ts).
+    await expect(page).toHaveURL(/\/profesionales\/lucia-prueba-10000000$/);
   });
 
   test("Turnos disponibles lista horarios de la red", async ({ page }) => {
@@ -153,7 +154,8 @@ test.describe("Ficha", () => {
     await expect(page.getByRole("link", { name: "Agregar a Google Calendar" })).toBeVisible();
     // La confirmación ya no vuelve sola al inicio (antes lo hacía a los 10 segundos).
     await page.waitForTimeout(11_000);
-    await expect(page).toHaveURL(new RegExp(`/profesionales/${SEED.lucia.id}`));
+    // Entró por la dirección vieja: queda la de nombre (ver ProfilePage) y no vuelve a la vieja.
+    await expect(page).toHaveURL(/\/profesionales\/lucia-prueba-10000000$/);
   });
 
   test("desde un horario de la portada llega con el turno ya elegido", async ({ page }) => {
@@ -192,5 +194,52 @@ test.describe("Ficha", () => {
     await form.getByLabel("Número").fill("12");
     await form.locator("input[type=checkbox]").check();
     await expect(form.getByRole("button", { name: "Confirmar reserva" })).toBeDisabled();
+  });
+});
+
+// Direcciones con nombre, títulos por ficha y archivos para buscadores (Google, WhatsApp).
+test.describe("Direcciones y buscadores", () => {
+  test("la dirección vieja con el id sigue andando y pasa a mostrar la de nombre", async ({ page }) => {
+    await page.goto(`/profesionales/${SEED.lucia.id}?fecha=2026-12-31#reservar`);
+    await expect(page.getByRole("heading", { name: SEED.lucia.name })).toBeVisible();
+    await expect(page).toHaveURL(/\/profesionales\/lucia-prueba-10000000\?fecha=2026-12-31#reservar$/);
+  });
+
+  test("con ids que empiezan igual, el nombre elige la ficha correcta", async ({ page }) => {
+    // En la base de prueba todos los ids empiezan con 10000000: el nombre desempata.
+    await page.goto("/profesionales/martin-prueba-10000000");
+    await expect(page.getByRole("heading", { name: SEED.martin.name })).toBeVisible();
+    await page.goto("/profesionales/nadie-10000000");
+    await expect(page.getByRole("heading", { name: "Esta página no existe" })).toBeVisible();
+  });
+
+  test("cada ficha tiene su título, descripción, imagen y dirección oficial", async ({ page, request }) => {
+    await page.goto("/profesionales/lucia-prueba-10000000");
+    await expect(page).toHaveTitle(/^Lucía Prueba · Psicóloga .* \| SALUS$/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /M\.N\. 11111/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/profesionales\/lucia-prueba-10000000$/,
+    );
+    const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+    const image = await request.get(new URL(og!).pathname);
+    expect(image.status()).toBe(200);
+    expect(image.headers()["content-type"]).toBe("image/png");
+    const ld = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
+    );
+    expect(ld["@type"]).toBe("ProfilePage");
+    expect(ld.mainEntity.name).toBe(SEED.lucia.name);
+  });
+
+  test("sitemap con las fichas activas y robots que deja afuera los paneles", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/profesionales/lucia-prueba-10000000</loc>");
+    expect(sitemap).not.toContain(`/profesionales/${SEED.inactive.name.toLowerCase()}`);
+    expect(sitemap.match(/\/profesionales\//g)?.length).toBe(SEED.activeCount);
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toContain("Disallow: /admin");
+    expect(robots).toContain("Disallow: /profesional/");
+    expect(robots).toContain("Sitemap:");
   });
 });

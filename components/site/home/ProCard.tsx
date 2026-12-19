@@ -16,13 +16,8 @@ import {
 import type { SitePro, SiteSlot } from "@/features/site/types";
 
 export function Stars({ pro }: { pro: SitePro }) {
-  if (pro.rating == null || pro.reviewCount === 0) {
-    return (
-      <span className="rating" style={{ fontWeight: 500, color: "var(--muted)" }}>
-        Sin reseñas todavía
-      </span>
-    );
-  }
+  // Sin reseñas no se muestra nada (antes decía "Sin reseñas todavía" en muchas tarjetas).
+  if (pro.rating == null || pro.reviewCount === 0) return null;
   return (
     <span className="rating">
       <Icon name="i-star" />
@@ -73,7 +68,7 @@ function NextSlots({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
     <div className="nslots">
       <span className="lbl2">Próximos turnos</span>
       {slots.slice(0, 3).map((s) => (
-        <SlotChip key={`${s.date}-${s.time}`} proId={pro.id} slot={s} />
+        <SlotChip key={`${s.date}-${s.time}`} pro={pro} slot={s} />
       ))}
     </div>
   );
@@ -82,7 +77,7 @@ function NextSlots({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
 export function ProCard({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
   const router = useRouter();
   const dest = featuredLabel(pro);
-  const href = bookingHref(pro.id);
+  const href = bookingHref(pro);
   const tags = pro.orientations.map(orientationLabel);
 
   return (
@@ -104,9 +99,6 @@ export function ProCard({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
         </div>
         <div>
           {dest && <span className="badge-dest">{dest}</span>}
-          {pro.isNew && !dest && (
-            <span className="badge-new">{pro.gender === "hombre" ? "Nuevo" : "Nueva"} en Salus</span>
-          )}
           <h3>{pro.name}</h3>
           <div className="mat">
             {proTitle(pro)}

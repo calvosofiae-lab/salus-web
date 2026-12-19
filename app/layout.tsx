@@ -4,21 +4,20 @@ import { ThemeProvider } from "next-themes";
 import { SessionProvider } from "@/features/auth/components/SessionProvider";
 import "./globals.css";
 
-// Dominio principal del proyecto en Vercel (en producción, salusprofesionales.com.ar). Antes se
-// usaba VERCEL_URL, la dirección propia de cada deploy, que Vercel protege con login: la imagen
-// de vista previa de los links (WhatsApp, redes) no se podía ver.
-const siteHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-const defaultUrl = siteHost ? `https://${siteHost}` : "http://localhost:3000";
-
-// La copia de prueba (salus-web-testing) tiene profesionales inventadas: que Google no la
-// indexe. Se decide por el nombre del sitio de prueba, así nunca puede afectar a la web real.
-const isTestSite = (siteHost ?? "").includes("salus-web-testing");
+import { isTestSite, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/siteUrl";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(defaultUrl),
+  metadataBase: new URL(siteUrl),
   ...(isTestSite ? { robots: { index: false, follow: false } } : {}),
   title: "SALUS - Red de Profesionales",
-  description: "Red de Profesionales de la Salud Mental",
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: "SALUS - Red de Profesionales",
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
+    locale: "es_AR",
+    type: "website",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

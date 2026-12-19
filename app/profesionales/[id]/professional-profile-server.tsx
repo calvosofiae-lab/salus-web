@@ -9,6 +9,8 @@ import { toSitePro } from "@/features/site/server/getHomeData";
 import type { SiteSlot } from "@/features/site/types";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { buildInstagramLink, buildLinkedinLink } from "@/lib/social";
+import { getPublicProfessional } from "@/features/site/server/getPublicProfessional";
+import { ProfileJsonLd } from "./profile-json-ld";
 
 /** La reserva muestra dos semanas de horarios; más adelante se consulta fecha por fecha. */
 const BOOKING_DAYS = 14;
@@ -24,18 +26,13 @@ export async function ProfessionalProfileServer({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ id }, query] = await Promise.all([params, searchParams]);
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const [{ id: param }, query] = await Promise.all([params, searchParams]);
+  const professional = await getPublicProfessional(param);
+  if (!professional) notFound();
+  const id = professional.id;
+  const pro = toSitePro(professional);
 
   const supabase = await createClient();
-  const { data: professional } = await supabase
-    .from("professionals")
-    .select("*")
-    .eq("id", id)
-    .eq("is_active", true)
-    .single();
-
-  if (!professional) notFound();
 
   const today = isoDateInArgentina(new Date());
   const days = Array.from({ length: BOOKING_DAYS }, (_, i) =>
@@ -88,8 +85,10 @@ export async function ProfessionalProfileServer({
   const time = pick(query.hora);
 
   return (
+    <>
+    <ProfileJsonLd pro={pro} />
     <ProfilePage
-      pro={toSitePro(professional)}
+      pro={pro}
       slots={slots}
       slotsFailed={!!slotsError}
       days={days}
@@ -109,5 +108,6 @@ export async function ProfessionalProfileServer({
         mode: mode === "virtual" || mode === "presencial" ? mode : undefined,
       }}
     />
+    </>
   );
 }

@@ -20,7 +20,7 @@ import {
 } from "@/features/site/lib/format";
 import type { SitePro, SiteSlot } from "@/features/site/types";
 
-// Ficha pública del profesional (/profesionales/[id]). En la maqueta es un modal; acá es una
+// Ficha pública del profesional (/profesionales/nombre-apellido-1a2b3c4d, ver profileUrl.ts). En la maqueta es un modal; acá es una
 // página con el mismo diseño para que cada profesional tenga su link (lo usan los mails de
 // cancelación y lo comparten las profesionales).
 export function ProfilePage({
@@ -49,6 +49,7 @@ export function ProfilePage({
   useEffect(() => {
     trackProfileView(pro.id);
   }, [pro.id]);
+
   const place = placeOf(pro);
   const modality =
     attendsInPerson(pro) && attendsOnline(pro)
@@ -59,13 +60,13 @@ export function ProfilePage({
 
   return (
     <div className="wrap">
-      <nav className="crumbs" aria-label="Volver">
+      <nav className="crumbs wide" aria-label="Volver">
         <Link href="/#profesionales">
           <Icon name="i-arrow" style={{ transform: "rotate(180deg)" }} />
           Volver a profesionales
         </Link>
       </nav>
-      <article className="sheet sheet-page">
+      <article className="sheet sheet-page wide">
         <div className="sheet-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pro.photo} alt={pro.name} />
@@ -110,16 +111,21 @@ export function ProfilePage({
             </div>
           </div>
         </div>
-        <div className="sheet-body">
-          <BookingFlow
-            pro={pro}
-            initialSlots={slots}
-            slotsFailed={slotsFailed}
-            days={days}
-            durationMinutes={durationMinutes}
-            whatsappHref={links.whatsapp}
-            preset={preset}
-          />
+        {/* En computadora, dos columnas: la reserva queda fija a la derecha mientras se lee el
+            perfil. En celular sigue todo en una columna, con la reserva primero. */}
+        <div className="sheet-body sheet-cols">
+          <div className="sheet-book">
+            <BookingFlow
+              pro={pro}
+              initialSlots={slots}
+              slotsFailed={slotsFailed}
+              days={days}
+              durationMinutes={durationMinutes}
+              whatsappHref={links.whatsapp}
+              preset={preset}
+            />
+          </div>
+          <div className="sheet-info">
           {pro.bio && (
             <div>
               <h4>Sobre {pronoun(pro)}</h4>
@@ -199,6 +205,7 @@ export function ProfilePage({
           <p className="disc">
             Atención independiente bajo matrícula profesional habilitante.
           </p>
+          </div>
         </div>
       </article>
     </div>

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/site/icons";
 import { Stars } from "@/components/site/home/ProCard";
 import { SlotChip } from "@/components/site/home/SlotChip";
+import { useSlowScroll } from "@/components/site/home/useSlowScroll";
+import { professionalPath } from "@/features/site/lib/profileUrl";
 import {
   attendsInPerson,
   featuredLabel,
@@ -24,6 +26,8 @@ export function Vitrina({ pros, slots }: { pros: SitePro[]; slots: Record<string
   const featured = pros
     .filter(isFeatured)
     .sort((a, b) => Number(b.isFeaturedOfMonth) - Number(a.isFeaturedOfMonth));
+
+  useSlowScroll(row, featured.length > 1);
 
   if (featured.length === 0) return null;
 
@@ -59,7 +63,7 @@ export function Vitrina({ pros, slots }: { pros: SitePro[]; slots: Record<string
           {featured.map((p) => {
             const first = slots[p.id]?.[0];
             const place = placeOf(p);
-            const href = `/profesionales/${p.id}`;
+            const href = professionalPath(p);
             return (
               <article
                 key={p.id}
@@ -88,7 +92,7 @@ export function Vitrina({ pros, slots }: { pros: SitePro[]; slots: Record<string
                   {first && (
                     <div className="nslots">
                       <span className="lbl2">Próximo turno</span>
-                      <SlotChip proId={p.id} slot={first} />
+                      <SlotChip pro={p} slot={first} />
                     </div>
                   )}
                   <div className="ft">

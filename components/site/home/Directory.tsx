@@ -382,7 +382,7 @@ function NetworkAgenda({
                     {rows.map((s) => {
                       const p = s.pro;
                       const shownMode = mode || s.modality;
-                      const href = bookingHref(p.id, s, mode || undefined);
+                      const href = bookingHref(p, s, mode || undefined);
                       const dest = featuredLabel(p);
                       return (
                         <div

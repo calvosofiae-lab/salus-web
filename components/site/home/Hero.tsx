@@ -6,6 +6,7 @@ import { Icon } from "@/components/site/icons";
 import { CONSULTATION_REASONS } from "@/features/professionals/constants";
 import { attendsInPerson } from "@/features/site/lib/format";
 import type { SiteFilters } from "@/features/site/lib/filters";
+import { professionalPath } from "@/features/site/lib/profileUrl";
 import type { SitePro } from "@/features/site/types";
 
 const ORBIT = 8;
@@ -80,7 +81,7 @@ function Orbit({ pros }: { pros: SitePro[] }) {
               style={{ left: `${points[i].x}%`, top: `${points[i].y}%`, border: 0, background: "none", cursor: "pointer" }}
               title={p.name}
               aria-label={`Ver perfil de ${p.name}`}
-              onClick={() => router.push(`/profesionales/${p.id}`)}
+              onClick={() => router.push(professionalPath(p))}
             >
               <div className="av-in">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

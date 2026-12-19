@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { Icon } from "@/components/site/icons";
 import { dayShortWithMonth } from "@/features/site/lib/format";
-import type { SiteSlot } from "@/features/site/types";
+import { professionalPath } from "@/features/site/lib/profileUrl";
+import type { SitePro, SiteSlot } from "@/features/site/types";
 
-export function bookingHref(proId: string, slot?: SiteSlot, mode?: "virtual" | "presencial") {
-  const base = `/profesionales/${proId}`;
+export function bookingHref(
+  pro: Pick<SitePro, "id" | "name">,
+  slot?: SiteSlot,
+  mode?: "virtual" | "presencial",
+) {
+  const base = professionalPath(pro);
   if (!slot) return base;
   const q = new URLSearchParams({ fecha: slot.date, hora: slot.time });
   const m = mode ?? (slot.modality === "ambas" ? undefined : slot.modality);
@@ -35,19 +40,19 @@ export function ModeIcon({ modality }: { modality: SiteSlot["modality"] }) {
 
 /** Un horario libre: lleva directo a la reserva con ese día y hora elegidos. */
 export function SlotChip({
-  proId,
+  pro,
   slot,
   label,
   className = "",
 }: {
-  proId: string;
+  pro: Pick<SitePro, "id" | "name">;
   slot: SiteSlot;
   label?: string;
   className?: string;
 }) {
   return (
     <Link
-      href={bookingHref(proId, slot)}
+      href={bookingHref(pro, slot)}
       className={`ns ${MODE_CLASS[slot.modality]} ${className}`.trim()}
       title={MODE_TITLE[slot.modality]}
       onClick={(e) => e.stopPropagation()}

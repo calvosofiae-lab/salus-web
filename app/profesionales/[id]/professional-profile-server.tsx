@@ -10,7 +10,6 @@ import type { SiteSlot } from "@/features/site/types";
 import { buildWhatsappLink } from "@/lib/whatsapp";
 import { buildInstagramLink, buildLinkedinLink } from "@/lib/social";
 import { getPublicProfessional } from "@/features/site/server/getPublicProfessional";
-import { professionalPath } from "@/features/site/lib/profileUrl";
 import { ProfileJsonLd } from "./profile-json-ld";
 
 /** La reserva muestra dos semanas de horarios; más adelante se consulta fecha por fecha. */
@@ -31,6 +30,7 @@ export async function ProfessionalProfileServer({
   const professional = await getPublicProfessional(param);
   if (!professional) notFound();
   const id = professional.id;
+  const pro = toSitePro(professional);
 
   const supabase = await createClient();
 
@@ -84,14 +84,11 @@ export async function ProfessionalProfileServer({
   const date = pick(query.fecha);
   const time = pick(query.hora);
 
-  const pro = toSitePro(professional);
-
   return (
     <>
     <ProfileJsonLd pro={pro} />
     <ProfilePage
       pro={pro}
-      canonicalPath={professionalPath(pro)}
       slots={slots}
       slotsFailed={!!slotsError}
       days={days}

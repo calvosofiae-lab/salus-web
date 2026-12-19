@@ -15,6 +15,12 @@ import type { Appointment, AppointmentStatus, AvailabilityBlock } from "@/featur
 
 type RescheduleResult = { success: true } | { success: false; error: string };
 
+/** "5/1 al 18/1" */
+function periodLabel(from: string, to: string) {
+  const f = (iso: string) => `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}`;
+  return `${f(from)} al ${f(to)}`;
+}
+
 export function DayPanel({
   professionalId,
   date,
@@ -65,6 +71,11 @@ export function DayPanel({
   // (ej. una licencia cargada antes), el botón ofrece bloquearlo de nuevo en vez de desarmar ese
   // rango completo, que podría cubrir otros días que siguen queriendo bloqueados.
   const dayBlock = dayBlocks.find((b) => b.start_date === date && b.end_date === date);
+  // Día dentro de un período de varios días (Vacaciones y días libres, más abajo): no se puede
+  // bloquear ni desbloquear suelto (la base rechaza períodos que se pisan); se maneja desde ahí.
+  const periodBlock = dayBlocks.find(
+    (b) => b.start_date !== b.end_date && b.start_date <= date && date <= b.end_date,
+  );
   // Igual que antes en la lista plana: al reprogramar, el turno puede saltar a otro día (el
   // panel navega ahí solo) y esta fila se re-monta -- se guarda por id para que la confirmación
   // sobreviva ese salto.
@@ -104,6 +115,13 @@ export function DayPanel({
               reloadSchedule();
             }}
           />
+          {periodBlock ? (
+            <p className="flex items-center gap-2 rounded-full bg-[#EEF4F1] px-4 py-2 text-sm text-brand-teal-dark">
+              <CalendarOff className="size-4" aria-hidden="true" />
+              Día de vacaciones ({periodLabel(periodBlock.start_date, periodBlock.end_date)}). Lo
+              cambiás en Vacaciones y días libres, más abajo.
+            </p>
+          ) : (
           <Button
             type="button"
             variant="outline"
@@ -126,6 +144,7 @@ export function DayPanel({
             )}
             {dayBlock ? "Desbloquear día" : "Bloquear día"}
           </Button>
+          )}
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -171,6 +190,12 @@ export function DayPanel({
 
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold text-brand-navy">Horarios del día</h3>
+          {(dayBlock || periodBlock) && freeSlots.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Día cerrado a la web: los pacientes no pueden reservar. Si querés, igual podés asignar
+              un turno vos.
+            </p>
+          )}
           {status === "loading" && <p className="text-sm text-muted-foreground">Cargando...</p>}
           {status === "error" && (
             <p role="alert" className="text-sm text-red-600">
@@ -191,8 +216,10 @@ export function DayPanel({
             <div className="flex flex-col divide-y rounded-md border">
               {freeSlots.map((slot) => (
                 <div key={slot.startTime} className="flex items-center justify-between px-3 py-2 text-sm">
-                  <span className="font-medium text-green-700">
-                    {slot.startTime.slice(0, 5)} · Libre
+                  <span
+                    className={`font-medium ${dayBlock || periodBlock ? "text-muted-foreground" : "text-green-700"}`}
+                  >
+                    {slot.startTime.slice(0, 5)} · {dayBlock || periodBlock ? "Cerrado a la web" : "Libre"}
                   </span>
                   <div className="flex gap-2">
                     <Button

@@ -68,3 +68,26 @@ test("sin sesión, los paneles mandan al ingreso", async ({ page }) => {
   await page.goto("/admin/profesionales");
   await expect(page).toHaveURL(/\/auth\/login/);
 });
+
+test("la profesional carga un período de vacaciones y lo puede quitar", async ({ page }) => {
+  // Fechas lejanas (dentro de ~10 meses) para no tocar los turnos que usan los otros tests.
+  const iso = (days: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+  await login(page, SEED.lucia.email);
+  await expect(page).toHaveURL(/\/profesional\/turnos/);
+  await page.getByLabel("Desde").fill(iso(300));
+  await page.getByLabel("Hasta (inclusive)").fill(iso(306));
+  await page.getByLabel(/Motivo/).fill("Vacaciones e2e");
+  await expect(page.getByText(/7 días\s+sin reservas/)).toBeVisible();
+  await page.getByRole("button", { name: "Guardar período" }).click();
+  await expect(page.getByText(/quedó sin reservas/)).toBeVisible();
+
+  const row = page.locator("li", { hasText: "Vacaciones e2e" });
+  await expect(row).toContainText("7 días");
+  await row.getByRole("button", { name: "Quitar" }).click();
+  await row.getByRole("button", { name: "Sí, quitar" }).click();
+  await expect(page.locator("li", { hasText: "Vacaciones e2e" })).toHaveCount(0);
+});

@@ -56,8 +56,9 @@ const GUIDE: { title: string; href?: string; cta?: string; body: React.ReactNode
     body: (
       <>
         Si un día no atendés, elegilo en el calendario y tocá <b>Bloquear día</b> (o bloqueá un
-        horario puntual). Para vacaciones podés cargar un período entero: esos días no se pueden
-        reservar.
+        horario puntual). Para vacaciones, en <b>Agenda → Vacaciones y días libres</b> cargás un
+        período entero (desde / hasta): esos días no se pueden reservar y te avisamos si ya tenías
+        turnos en esas fechas.
       </>
     ),
   },
@@ -99,8 +100,7 @@ const GUIDE: { title: string; href?: string; cta?: string; body: React.ReactNode
     cta: "Ir a Reportes",
     body: (
       <>
-        En <b>Reportes</b> ves tus sesiones por semana, lo podés exportar en PDF y leés los comentarios
-        publicados de tus pacientes.
+        En <b>Reportes</b> leés los comentarios de tus pacientes que ya se publicaron en tu perfil.
       </>
     ),
   },

@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { toSitePro } from "@/features/site/server/getHomeData";
 import { getPublicProfessional } from "@/features/site/server/getPublicProfessional";
 import { formatFee, orientationLabel, proTitle } from "@/features/site/lib/format";
+import { getDefaultAvatar } from "@/lib/avatar";
 import { profileWhere } from "@/features/site/lib/profileSeo";
 
 // Imagen de la vista previa al compartir una ficha (WhatsApp, Instagram, Facebook, LinkedIn):
@@ -30,6 +31,26 @@ const publicDir = join(process.cwd(), "public");
 async function asDataUri(file: string, mime: string) {
   const data = await readFile(join(publicDir, file));
   return `data:${mime};base64,${data.toString("base64")}`;
+}
+
+// Las fotos se leen acá y no en ImageResponse: si una falta o no responde, la vista previa sale
+// con el avatar en vez de cortarse. Solo se leen las del almacenamiento propio.
+async function photoDataUri(photo: string, gender: string | null) {
+  const storage = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (storage && photo.startsWith(`${storage}/storage/`)) {
+    try {
+      const response = await fetch(photo, { signal: AbortSignal.timeout(5000) });
+      const type = response.headers.get("content-type") ?? "";
+      if (response.ok && type.startsWith("image/")) {
+        const data = Buffer.from(await response.arrayBuffer());
+        return `data:${type};base64,${data.toString("base64")}`;
+      }
+    } catch {
+      // Sigue con el avatar.
+    }
+  }
+  const avatar = photo.startsWith("/") ? photo : getDefaultAvatar(gender);
+  return asDataUri(avatar.slice(1), "image/svg+xml");
 }
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
@@ -77,10 +98,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   }
 
   const pro = toSitePro(professional);
-  // Las fotos de la base son URLs públicas; los avatares por defecto son archivos de /public.
-  const photo = pro.photo.startsWith("http")
-    ? pro.photo
-    : await asDataUri(pro.photo.replace(/^\//, ""), "image/svg+xml");
+  const photo = await photoDataUri(pro.photo, professional.gender);
   const tags = pro.orientations.slice(0, 3).map(orientationLabel);
   const nameSize = pro.name.length > 28 ? 58 : pro.name.length > 20 ? 68 : 78;
 

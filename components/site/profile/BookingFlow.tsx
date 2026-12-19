@@ -22,6 +22,7 @@ import {
 import {
   dayLong,
   dayParts,
+  dayShortWithMonth,
   formatFee,
   placeOf,
 } from "@/features/site/lib/format";
@@ -152,7 +153,18 @@ export function BookingFlow({
   const daySlots = available.filter((s) => s.date === shownDay);
   const otherModeCount =
     both && mode ? slots.filter((s) => !fits(s, mode)).length : 0;
-  const countFor = (m: Mode) => slots.filter((s) => fits(s, m)).length;
+  // Primer horario libre de esa modalidad: "Próximo turno: mañana 10:00" dice más que la
+  // cantidad (que con agendas grandes daba "156 turnos" y parecía que nadie la elegía).
+  const nextFor = (m: Mode) =>
+    slots
+      .filter((s) => fits(s, m))
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+  const nextLabel = (s: SiteSlot) =>
+    s.date === days[0]
+      ? `hoy ${s.time}`
+      : s.date === addDaysIso(days[0], 1)
+        ? `mañana ${s.time}`
+        : `${dayShortWithMonth(s.date).toLowerCase()} · ${s.time}`;
 
   async function loadDate(date: string) {
     setLookup({ status: "loading" });
@@ -350,7 +362,9 @@ export function BookingFlow({
                     color: m === "virtual" ? "var(--sage)" : "var(--navy)",
                   }}
                 >
-                  {countFor(m)} turnos en las próximas dos semanas
+                  {nextFor(m)
+                    ? `Próximo turno: ${nextLabel(nextFor(m)!)}`
+                    : "Sin turnos en las próximas dos semanas"}
                 </b>
               </small>
             </button>

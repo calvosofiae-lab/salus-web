@@ -56,6 +56,92 @@ test.describe("Portada", () => {
     await expect(page).toHaveURL(/\/profesionales\/lucia-prueba-10000000$/);
   });
 
+  test("ninguna tarjeta lleva la etiqueta de nueva", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#profesionales article").first()).toBeVisible();
+    await expect(page.getByText(/nuev[ao] en salus/i)).toHaveCount(0);
+  });
+
+  test("las fotos de las destacadas miden lo mismo aunque tengan otra forma", async ({ page }) => {
+    await page.goto("/");
+    const photos = page.locator("#destacadas .ph");
+    await expect(photos.nth(1)).toBeVisible();
+    // Una foto vertical y una apaisada: antes cada una estiraba su recuadro.
+    const sizes = await photos.evaluateAll(async (boxes) => {
+      const shapes = ["300x600", "600x300"];
+      await Promise.all(
+        boxes.slice(0, 2).map((box, i) => {
+          const [w, h] = shapes[i].split("x");
+          const img = box.querySelector("img")!;
+          img.loading = "eager";
+          img.src = `data:image/svg+xml,${encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`,
+          )}`;
+          return img.decode();
+        }),
+      );
+      return boxes.slice(0, 2).map((b) => [b.clientWidth, b.clientHeight]);
+    });
+    expect(sizes[0]).toEqual(sizes[1]);
+  });
+
+  test("las destacadas se mueven solas y se frenan solo mientras el mouse está encima", async ({ page }) => {
+    // En una pantalla angosta siempre hay más tarjetas de las que entran.
+    await page.setViewportSize({ width: 700, height: 900 });
+    await page.goto("/");
+    const row = page.locator("#destacadas .vit-row");
+    // La portada llega por partes: reintenta hasta que esté la fila definitiva.
+    await expect(() => row.scrollIntoViewIfNeeded({ timeout: 2000 })).toPass();
+    const position = () => row.evaluate((el) => el.scrollLeft);
+    await expect.poll(position).toBeGreaterThan(15);
+    await row.hover();
+    await page.waitForTimeout(200);
+    const stopped = await position();
+    await page.waitForTimeout(3000);
+    expect(Math.abs((await position()) - stopped)).toBeLessThan(2);
+    // Al sacar el mouse espera 2 segundos y sigue sola.
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await position()) - stopped)).toBeLessThan(2);
+    await page.waitForTimeout(2500);
+    expect(Math.abs((await position()) - stopped)).toBeGreaterThan(8);
+  });
+
+  test("en el celular las destacadas quedan quietas mientras se mantiene apretado", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    const row = page.locator("#destacadas .vit-row");
+    // La portada llega por partes: reintenta hasta que esté la fila definitiva.
+    await expect(() => row.scrollIntoViewIfNeeded({ timeout: 2000 })).toPass();
+    const position = () => row.evaluate((el) => el.scrollLeft);
+    await expect.poll(position).toBeGreaterThan(15);
+    const box = (await row.boundingBox())!;
+    const finger = await context.newCDPSession(page);
+    const point = { x: box.x + 120, y: box.y + 120 };
+    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+    await page.waitForTimeout(800); // el imán termina de alinear la tarjeta
+    const held = await position();
+    await page.waitForTimeout(3000);
+    expect(Math.abs((await position()) - held)).toBeLessThan(2);
+    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(1500);
+    expect(Math.abs((await position()) - held)).toBeLessThan(2);
+    await page.waitForTimeout(2500);
+    expect(Math.abs((await position()) - held)).toBeGreaterThan(8);
+    // Soltar no abre el perfil; un toque corto sí.
+    await expect(page).toHaveURL(/\/$/);
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(page).toHaveURL(/\/profesionales\//);
+    await context.close();
+  });
+
   test("Turnos disponibles lista horarios de la red", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("tab", { name: "Turnos disponibles" }).click();
@@ -121,7 +207,7 @@ test.describe("Ficha", () => {
     await page.goto(`/profesionales/${SEED.lucia.id}`);
     await expect(page.getByRole("heading", { name: SEED.lucia.name })).toBeVisible();
     await expect(page.getByText("Matrícula verificada")).toBeVisible();
-    await expect(page.getByText("Experiencias de pacientes")).toBeVisible();
+    await expect(page.getByText("Lo que cuentan sus pacientes")).toBeVisible();
     await expect(page.getByRole("link", { name: "Escribir por WhatsApp" })).toHaveAttribute(
       "href",
       /^https:\/\/wa\.me\//,

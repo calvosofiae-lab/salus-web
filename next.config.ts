@@ -12,7 +12,8 @@ const csp = [
   // challenges.cloudflare.com: captcha Turnstile de la reserva (components/turnstile-widget.tsx).
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
+  // En la compu de desarrollo las fotos salen del Supabase local, que es http.
+  `img-src 'self' data: https:${isDev ? ` ${supabaseOrigin}` : ""}`,
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin}`.trim(),
   "frame-src https://challenges.cloudflare.com",

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/site/icons";
 import { Stars } from "@/components/site/home/ProCard";
 import { SlotChip } from "@/components/site/home/SlotChip";
+import { useSlowScroll } from "@/components/site/home/useSlowScroll";
 import { professionalPath } from "@/features/site/lib/profileUrl";
 import {
   attendsInPerson,
@@ -25,6 +26,8 @@ export function Vitrina({ pros, slots }: { pros: SitePro[]; slots: Record<string
   const featured = pros
     .filter(isFeatured)
     .sort((a, b) => Number(b.isFeaturedOfMonth) - Number(a.isFeaturedOfMonth));
+
+  useSlowScroll(row, featured.length > 1);
 
   if (featured.length === 0) return null;
 

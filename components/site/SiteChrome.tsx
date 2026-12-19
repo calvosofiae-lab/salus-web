@@ -24,9 +24,15 @@ export function UrgentBar() {
     <div className="urgent" role="note">
       <div className="wrap">
         <span className="pulse" />
-        <span>
+        <span className="urgent-long">
           SALUS no presta servicios de guardia. Ante una crisis o emergencia comunicate al{" "}
           <b>107</b> o al <b>911</b>, o acercate al centro de salud más cercano.
+        </span>
+        {/* En el celular, una sola línea y los números se tocan para llamar. El texto completo
+            sigue en el pie y en las preguntas frecuentes. */}
+        <span className="urgent-short">
+          ¿Emergencia? Llamá al <a href="tel:107">107</a> o al <a href="tel:911">911</a>
+          <span className="urgent-note"> · SALUS no es guardia</span>
         </span>
       </div>
     </div>

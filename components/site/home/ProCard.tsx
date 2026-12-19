@@ -16,13 +16,8 @@ import {
 import type { SitePro, SiteSlot } from "@/features/site/types";
 
 export function Stars({ pro }: { pro: SitePro }) {
-  if (pro.rating == null || pro.reviewCount === 0) {
-    return (
-      <span className="rating" style={{ fontWeight: 500, color: "var(--muted)" }}>
-        Sin reseñas todavía
-      </span>
-    );
-  }
+  // Sin reseñas no se muestra nada (antes decía "Sin reseñas todavía" en muchas tarjetas).
+  if (pro.rating == null || pro.reviewCount === 0) return null;
   return (
     <span className="rating">
       <Icon name="i-star" />
@@ -104,9 +99,6 @@ export function ProCard({ pro, slots }: { pro: SitePro; slots: SiteSlot[] }) {
         </div>
         <div>
           {dest && <span className="badge-dest">{dest}</span>}
-          {pro.isNew && !dest && (
-            <span className="badge-new">{pro.gender === "hombre" ? "Nuevo" : "Nueva"} en Salus</span>
-          )}
           <h3>{pro.name}</h3>
           <div className="mat">
             {proTitle(pro)}

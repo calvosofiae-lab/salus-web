@@ -10,6 +10,7 @@ import { SlotDurationSetting } from "@/features/appointments/components/SlotDura
 import { WeeklyAvailabilityForm } from "@/features/appointments/components/WeeklyAvailabilityForm";
 import { MonthCalendar } from "@/features/appointments/components/MonthCalendar";
 import { DayPanel } from "@/features/appointments/components/DayPanel";
+import { VacationsCard } from "@/features/appointments/components/VacationsCard";
 import { getMonthBounds, todayIso, toISODate } from "@/features/appointments/lib/date";
 import type { Appointment, AvailabilityBlock } from "@/features/appointments/types";
 
@@ -134,6 +135,22 @@ export function ProfessionalCalendar({
           slotDurationMinutes={slotDurationMinutes}
         />
       </div>
+
+      <VacationsCard
+        professionalId={professionalId}
+        blocks={availabilityBlocks.blocks}
+        addBlock={availabilityBlocks.addBlock}
+        removeBlock={availabilityBlocks.removeBlock}
+        isSaving={availabilityBlocks.isSaving}
+        error={availabilityBlocks.error}
+        onChanged={handleDataChanged}
+        onSelectDate={(date) => {
+          const [y, m] = date.split("-").map(Number);
+          setVisibleMonth({ year: y, month: m - 1 });
+          setSelectedDate(date);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       <SlotDurationSetting
         professionalId={professionalId}

@@ -31,11 +31,8 @@ export function ProfilePage({
   durationMinutes,
   links,
   preset,
-  canonicalPath,
 }: {
   pro: SitePro;
-  /** Dirección con nombre de la ficha: si se entró por una vieja (con el id), se muestra esta. */
-  canonicalPath: string;
   slots: SiteSlot[];
   slotsFailed?: boolean;
   days: string[];
@@ -53,16 +50,6 @@ export function ProfilePage({
     trackProfileView(pro.id);
   }, [pro.id]);
 
-  // Si se entró por una dirección vieja (/profesionales/<id>), la barra del navegador pasa a
-  // mostrar la dirección con nombre, sin recargar: así, si la copian para compartir, es la buena.
-  useEffect(() => {
-    const { pathname, search, hash } = window.location;
-    if (decodeURIComponent(pathname) !== canonicalPath) {
-      // null y no history.state: así Next.js se entera del cambio y no vuelve a la dirección vieja
-      // después de reservar (al ver su propio estado, lo ignoraba).
-      window.history.replaceState(null, "", `${canonicalPath}${search}${hash}`);
-    }
-  }, [canonicalPath]);
   const place = placeOf(pro);
   const modality =
     attendsInPerson(pro) && attendsOnline(pro)
@@ -73,13 +60,13 @@ export function ProfilePage({
 
   return (
     <div className="wrap">
-      <nav className="crumbs" aria-label="Volver">
+      <nav className="crumbs wide" aria-label="Volver">
         <Link href="/#profesionales">
           <Icon name="i-arrow" style={{ transform: "rotate(180deg)" }} />
           Volver a profesionales
         </Link>
       </nav>
-      <article className="sheet sheet-page">
+      <article className="sheet sheet-page wide">
         <div className="sheet-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pro.photo} alt={pro.name} />
@@ -124,16 +111,21 @@ export function ProfilePage({
             </div>
           </div>
         </div>
-        <div className="sheet-body">
-          <BookingFlow
-            pro={pro}
-            initialSlots={slots}
-            slotsFailed={slotsFailed}
-            days={days}
-            durationMinutes={durationMinutes}
-            whatsappHref={links.whatsapp}
-            preset={preset}
-          />
+        {/* En computadora, dos columnas: la reserva queda fija a la derecha mientras se lee el
+            perfil. En celular sigue todo en una columna, con la reserva primero. */}
+        <div className="sheet-body sheet-cols">
+          <div className="sheet-book">
+            <BookingFlow
+              pro={pro}
+              initialSlots={slots}
+              slotsFailed={slotsFailed}
+              days={days}
+              durationMinutes={durationMinutes}
+              whatsappHref={links.whatsapp}
+              preset={preset}
+            />
+          </div>
+          <div className="sheet-info">
           {pro.bio && (
             <div>
               <h4>Sobre {pronoun(pro)}</h4>
@@ -213,6 +205,7 @@ export function ProfilePage({
           <p className="disc">
             Atención independiente bajo matrícula profesional habilitante.
           </p>
+          </div>
         </div>
       </article>
     </div>

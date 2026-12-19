@@ -386,10 +386,15 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .vit-nav button:first-child svg{transform:rotate(180deg)}
 .salus .vit-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(300px,78vw);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;scrollbar-width:none}
 .salus .vit-row::-webkit-scrollbar{display:none}
+/* Mientras se mueve sola, sin imán: el scroll-snap la devolvería a la tarjeta anterior. */
+.salus .vit-row.auto{scroll-snap-type:none}
 .salus .vcard{scroll-snap-align:start;background:#fff;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);border:1.5px solid #EBD3A3;display:flex;flex-direction:column;cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s}
 .salus .vcard:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
-.salus .vcard .ph{position:relative;aspect-ratio:4/3;background:var(--gold-soft)}
-.salus .vcard .ph img{width:100%;height:100%;object-fit:cover}
+/* En el celular, mantener apretado la deja quieta: sin menú de la foto ni texto seleccionado. */
+@media(hover:none){.salus .vcard{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.salus .vcard .ph img{pointer-events:none}}
+/* La foto va en absoluto: si no, las verticales estiran el recuadro y cada tarjeta queda de otro alto. */
+.salus .vcard .ph{position:relative;aspect-ratio:1;overflow:hidden;background:var(--gold-soft)}
+.salus .vcard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .salus .vcard .ph .seal{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#7a5518;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:6px 10px;border-radius:999px;box-shadow:0 4px 14px -6px rgba(0,0,0,.3)}
 .salus .vcard .ph .seal svg{width:13px;height:13px;color:var(--gold)}
 .salus .vcard .bd{padding:16px 18px 18px;display:grid;gap:8px}
@@ -407,7 +412,6 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .ns.v{background:var(--sage-mist);color:#2f5f52;border-color:#D3E3DD}
 .salus .ns.p{background:#E9EEF4;color:var(--navy);border-color:#D6DFE9}
 .salus .ns:hover{filter:brightness(.96)}
-.salus .badge-new{display:inline-block;margin-bottom:5px;margin-left:4px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2f5f52;background:var(--sage-mist);padding:4px 9px;border-radius:999px}
 .salus .card.dest{border:1.5px solid #EBD3A3;background:linear-gradient(180deg,#FFFBF3,#fff 40%)}
 .salus .card .rec{position:absolute;top:-11px;left:20px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:var(--navy);padding:4px 10px;border-radius:999px}
 
@@ -522,3 +526,40 @@ html:has(.salus){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .salus .brand .brand-mark{width:44px;height:44px;object-fit:contain;flex:none}
 @media (max-width:560px){.salus .brand .brand-mark{width:38px;height:38px}}
 .salus .core .core-logo{width:74%;height:74%;object-fit:contain;animation:fadeIn 1.2s .2s both}
+
+/* ---- Ajustes visuales (diciembre) ---- */
+
+/* Ficha en dos columnas en computadora: perfil a la izquierda, reserva fija a la derecha. */
+.salus .sheet-info{display:grid;gap:22px;align-content:start;min-width:0}
+.salus .sheet-book{min-width:0}
+@media (min-width:1000px){
+  .salus .sheet-page.wide,.salus .crumbs.wide{width:min(1120px,100%)}
+  .salus .sheet-cols{grid-template-columns:minmax(0,1fr) 430px;align-items:start;column-gap:34px}
+  .salus .sheet-cols .sheet-book{grid-column:2;grid-row:1;position:sticky;top:92px}
+  .salus .sheet-cols .sheet-info{grid-column:1;grid-row:1}
+  .salus .sheet-cols .sheet-book .bk{box-shadow:var(--shadow)}
+}
+
+/* Experiencias de pacientes con el diseño de la web. */
+.salus .rv{display:grid;gap:12px}
+.salus .rv h4{margin-bottom:0}
+.salus .rv-list{display:grid;gap:10px}
+.salus .rv-item{background:#fff;border-radius:18px;padding:18px 20px;display:grid;gap:10px}
+.salus .rv-text{font-family:var(--font-fraunces),Georgia,serif;font-style:italic;font-size:17px;line-height:1.5;color:var(--navy);white-space:pre-line}
+.salus .rv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+.salus .rv-stars{display:inline-flex;gap:2px}
+.salus .rv-stars svg{width:14px;height:14px;fill:var(--line)}
+.salus .rv-stars svg.on{fill:var(--gold)}
+.salus .rv-more{justify-self:start;background:none;border:0;color:var(--sage);font-weight:650;font-size:14px;cursor:pointer;padding:0}
+.salus .rv-note{display:flex;gap:8px;font-size:12px;color:var(--muted);line-height:1.5}
+.salus .rv-note svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--sage)}
+
+/* Barra de emergencia: en celular, una sola línea con los números para tocar y llamar. */
+.salus .urgent-short{display:none}
+.salus .urgent-short a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:620px){
+  .salus .urgent-long{display:none}
+  .salus .urgent-short{display:inline}
+  .salus .urgent .wrap{min-height:34px;padding:6px 0;font-size:13px}
+}
+@media (max-width:370px){.salus .urgent-note{display:none}}

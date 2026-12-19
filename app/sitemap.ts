@@ -12,11 +12,16 @@ async function activeProfessionals() {
   "use cache";
   cacheLife("hours");
 
-  const supabase = createClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false } },
-  );
+  // Esta página se arma durante el build. Las vistas previas de Vercel no tienen las variables
+  // de la base: ahí queda solo la portada, en vez de cortarse todo el build.
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) {
+    console.warn("sitemap: faltan las variables de Supabase, sale sin las fichas");
+    return [];
+  }
+
+  const supabase = createClient<Database>(url, key, { auth: { persistSession: false } });
   const { data, error } = await supabase
     .from("professionals")
     .select("id, full_name")

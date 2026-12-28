@@ -396,6 +396,33 @@ export function buildProfessionalFarewellEmail(data: {
   };
 }
 
+// Avisos del espacio interno del equipo (/admin/equipo). Van solo a admins.
+export function buildTeamEmail(data: {
+  type: "topic" | "comment" | "response" | "published";
+  actor: string;
+  topicTitle: string;
+  text: string;
+  url: string;
+}): EmailMessage {
+  const lead = {
+    topic: "subió un tema nuevo",
+    comment: "dejó una anotación",
+    response: "respondió",
+    published: "marcó como publicado",
+  }[data.type];
+  const excerpt = data.text.length > 600 ? `${data.text.slice(0, 600).trimEnd()}…` : data.text;
+  return {
+    // Sin saltos de línea: es un encabezado del mail.
+    subject: `${data.actor} ${lead}: ${data.topicTitle}`.replace(/\s+/g, " "),
+    html: wrapEmailHtml(`
+      <p>${escapeHtml(data.actor)} ${lead}:</p>
+      <p><strong>${escapeHtml(data.topicTitle)}</strong></p>
+      ${excerpt ? `<p>${escapeHtml(excerpt).replace(/\n/g, "<br>")}</p>` : ""}
+      <p><a href="${escapeHtml(data.url)}">Ver en el espacio del equipo</a></p>
+    `),
+  };
+}
+
 // Versión en texto plano del mismo mail. Los filtros de spam penalizan los mails que traen solo
 // HTML, y armarla a partir del HTML evita mantener dos copias de cada template.
 export function htmlToPlainText(html: string): string {

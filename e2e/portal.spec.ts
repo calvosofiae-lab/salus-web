@@ -51,7 +51,7 @@ test("la profesional deja un comentario y el admin lo responde", async ({ page, 
   const row = admin.locator("div", { hasText: message }).filter({ has: admin.getByRole("button", { name: "Guardar respuesta" }) }).last();
   await row.getByPlaceholder("Respuesta (la ve la profesional en su portal)").fill(reply);
   await row.getByRole("button", { name: "Guardar respuesta" }).click();
-  await expect(admin.locator("div", { hasText: message }).getByText("Leído").first()).toBeVisible();
+  await expect(row.getByText("Leído", { exact: true })).toBeVisible();
 
   await page.reload();
   await expect(page.getByText(reply)).toBeVisible();

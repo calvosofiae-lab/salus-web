@@ -23,6 +23,9 @@ export type PortalPostKind = "aviso" | "novedad" | "proximo";
 export type FeedbackKind = "mejora" | "problema" | "comentario";
 export type FeedbackStatus = "nuevo" | "visto" | "hecho";
 
+// Espacio del equipo (20261227010000).
+export type TeamTopicStatus = "revisar" | "aprobado" | "desarrollo" | "publicado" | "descartado";
+
 export type SlotModality = "virtual" | "presencial" | "ambas";
 export type AppointmentModality = "virtual" | "presencial";
 export type EmailRecipientType = "patient" | "professional";
@@ -43,6 +46,77 @@ export type ReviewCommentStatus = "pending" | "published" | "hidden";
 export interface Database {
   public: {
     Tables: {
+      professional_deactivations: {
+        Row: {
+          id: string;
+          professional_id: string | null;
+          professional_name: string;
+          deactivated_on: string | null;
+          reactivated_on: string | null;
+          created_at: string;
+        };
+        // Las filas las escribe un trigger al cambiar professionals.is_active.
+        Insert: never;
+        Update: { deactivated_on?: string | null };
+        Relationships: [];
+      };
+      team_topics: {
+        Row: {
+          id: string;
+          title: string;
+          body: string;
+          options: string[];
+          status: TeamTopicStatus;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+          status_changed_at: string;
+        };
+        Insert: { title: string; body?: string; options?: string[] };
+        Update: { title?: string; body?: string; status?: TeamTopicStatus };
+        Relationships: [];
+      };
+      team_responses: {
+        Row: { topic_id: string; user_id: string; answer: string; updated_at: string };
+        Insert: { topic_id: string; user_id: string; answer: string };
+        Update: { answer?: string };
+        Relationships: [];
+      };
+      team_comments: {
+        Row: {
+          id: string;
+          topic_id: string;
+          author_id: string | null;
+          body: string;
+          created_at: string;
+        };
+        Insert: { topic_id: string; body: string };
+        Update: never;
+        Relationships: [];
+      };
+      team_attachments: {
+        Row: {
+          id: string;
+          topic_id: string;
+          comment_id: string | null;
+          label: string;
+          url: string | null;
+          file_path: string | null;
+          mime_type: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          topic_id: string;
+          comment_id?: string | null;
+          label: string;
+          url?: string | null;
+          file_path?: string | null;
+          mime_type?: string | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
       portal_posts: {
         Row: {
           id: string;
@@ -523,6 +597,10 @@ export interface Database {
     };
     Views: Record<never, never>;
     Functions: {
+      get_team_members: {
+        Args: Record<string, never>;
+        Returns: { id: string; name: string }[];
+      };
       get_available_slots: {
         Args: { p_professional_id: string; p_date: string };
         Returns: { start_time: string }[];

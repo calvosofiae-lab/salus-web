@@ -30,6 +30,7 @@ export function usesLocalDatabase(): boolean {
 export const SEED = {
   password: "Prueba-Salus-1",
   admin: "admin@salus.test",
+  team: { email: "equipo@salus.test", name: "Vera Equipo" },
   lucia: {
     email: "lucia@salus.test",
     id: "10000000-0000-0000-0000-000000000001",

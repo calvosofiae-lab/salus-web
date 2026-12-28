@@ -7,6 +7,8 @@ import { LogOut } from "lucide-react";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { cn } from "@/lib/utils";
 import { lastNewsSeen } from "@/features/portal/lib/newsSeen";
+import { TEAM_CHANGED_EVENT } from "@/features/team/constants";
+import { getTeamPendingCount } from "@/repositories/teamRepository";
 import { getLatestPostDate } from "@/repositories/portalRepository";
 import { getProFeatures, type ProFeatures } from "@/repositories/myPracticeRepository";
 
@@ -15,6 +17,8 @@ export interface PanelTab {
   label: string;
   /** Muestra un punto si hay publicaciones del portal sin ver. */
   newsDot?: boolean;
+  /** Muestra cuántos temas del equipo esperan mi respuesta. */
+  teamPending?: boolean;
   /** Pestaña que Sofi y Cele prenden o apagan desde el panel admin. Oculta hasta confirmar. */
   feature?: keyof ProFeatures;
 }
@@ -55,6 +59,29 @@ function NewsDot() {
   );
 }
 
+function TeamPendingCount() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const check = () => {
+      getTeamPendingCount()
+        .then(setCount)
+        .catch(() => {});
+    };
+    check();
+    window.addEventListener(TEAM_CHANGED_EVENT, check);
+    return () => window.removeEventListener(TEAM_CHANGED_EVENT, check);
+  }, []);
+  if (!count) return null;
+  return (
+    <span
+      className="ml-1.5 rounded-full bg-[#E2B05C] px-1.5 py-0.5 text-[11px] font-extrabold text-[#1B2F48]"
+      aria-label={`(${count} para responder)`}
+    >
+      {count}
+    </span>
+  );
+}
+
 function ActiveAware({ tabs: all }: { tabs: PanelTab[] }) {
   const pathname = usePathname();
   const tabs = useVisibleTabs(all);
@@ -78,6 +105,7 @@ function TabLinks({ tabs, isActive }: { tabs: PanelTab[]; isActive: (t: PanelTab
         >
           {t.label}
           {t.newsDot && <NewsDot />}
+          {t.teamPending && <TeamPendingCount />}
         </Link>
       ))}
     </>
